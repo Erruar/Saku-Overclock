@@ -1825,7 +1825,7 @@ public sealed partial class ИнформацияPage
             var filePath = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
                 "Downloads",
-                $"{safeFileName}.txt");
+                $"Test{safeFileName}.txt");
 
             var version = App.GetService<ViewModels.SettingsViewModel>().VersionDescription;
 
