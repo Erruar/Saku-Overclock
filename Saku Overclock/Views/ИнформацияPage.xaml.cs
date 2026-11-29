@@ -1581,7 +1581,7 @@ public sealed partial class ИнформацияPage
             {
                 // Секция процессора или P-States
                 GroupCpu or GroupCpuPst => _isBristol 
-                    ? _numberOfCores / 2 : // Делим ядра на Compute Units
+                    ? (_numberOfCores + 1) / 2 : // Делим ядра на Compute Units
                     _numberOfCores > 2 || _isDali // Фикс количества ядер на Dali - там нет сенсоров для потоков
                         ? _numberOfCores // Если ядер больше 2, используем количество ядер
                         : CpuSectionComboBox.SelectedIndex == 0
