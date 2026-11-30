@@ -1504,6 +1504,182 @@
                                 </Grid>
                             </Grid>
 
+                            <!-- Секция Адаптивные функции (видна только при активных адаптивных функциях) -->
+                            <Grid Margin="6,8,1,0" x:Name="AdaptiveDetails" Visibility="Collapsed">
+                                <Grid HorizontalAlignment="Stretch"
+                                      Background="{ThemeResource ControlStrokeColorDefaultBrush}" Height="Auto"
+                                      CornerRadius="10" Shadow="{ThemeResource SharedShadow}" Translation="0,0,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition />
+                                        <ColumnDefinition />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Заголовок -->
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Margin="11,7,0,6"
+                                               Foreground="{ThemeResource TextFillColorSecondary}"
+                                               x:Uid="Info_AdaptivePower" FontWeight="SemiBold">
+                                        Умная оптимизация TDP
+                                    </TextBlock>
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Margin="11,7,0,6"
+                                               Foreground="{ThemeResource TextFillColorSecondary}"
+                                               x:Uid="Info_AdaptiveThermal" FontWeight="SemiBold">
+                                        Охлаждение и температура
+                                    </TextBlock>
+
+                                    <!-- Умная оптимизация TDP -->
+                                    <StackPanel Margin="0,12,12,8" Spacing="11" Grid.Row="1" Grid.Column="0"
+                                                x:Name="AdaptivePowerPanel">
+                                        <Grid MinHeight="30">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       x:Uid="infoAdaptiveState" VerticalAlignment="Center">
+                                                State
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="1" Margin="11,3,0,3" TextWrapping="Wrap"
+                                                       x:Name="AdaptivePowerState" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Grid Height="30">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="*" MaxWidth="156" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       x:Uid="infoAdaptiveLimit" VerticalAlignment="Center">
+                                                Power limit
+                                            </TextBlock>
+                                            <ProgressBar HorizontalAlignment="Stretch" CornerRadius="8" MinHeight="16"
+                                                         Grid.Column="1" x:Name="AdaptivePowerLimitBar" />
+                                            <TextBlock Grid.Column="2" Margin="11,3,0,3"
+                                                       x:Name="AdaptivePowerLimit" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Grid MinHeight="30">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       x:Uid="infoAdaptiveSweetSpot" VerticalAlignment="Center">
+                                                Sweet spot
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="1" Margin="11,3,0,3" TextWrapping="Wrap"
+                                                       x:Name="AdaptiveSweetSpot" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Grid Height="30">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="*" MaxWidth="156" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       x:Uid="infoAdaptiveBoost" VerticalAlignment="Center">
+                                                Boost left
+                                            </TextBlock>
+                                            <ProgressBar HorizontalAlignment="Stretch" CornerRadius="8" MinHeight="16"
+                                                         Grid.Column="1" x:Name="AdaptiveBoostBar" />
+                                            <TextBlock Grid.Column="2" Margin="11,3,0,3"
+                                                       x:Name="AdaptiveBoost" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Grid MinHeight="30">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       x:Uid="infoAdaptiveLimiter" VerticalAlignment="Center">
+                                                Limited by
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="1" Margin="11,3,0,3" TextWrapping="Wrap"
+                                                       x:Name="AdaptiveLimiter" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </StackPanel>
+
+                                    <!-- Охлаждение и адаптивная температура -->
+                                    <StackPanel Margin="0,12,12,8" Spacing="11" Grid.Row="1" Grid.Column="1">
+                                        <Grid MinHeight="30" x:Name="AdaptiveCoolingRow">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       x:Uid="infoAdaptiveCooling" VerticalAlignment="Center">
+                                                Cooling
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="1" Margin="11,3,0,3" TextWrapping="Wrap"
+                                                       x:Name="AdaptiveCooling" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Grid MinHeight="30" x:Name="AdaptiveCapacityRow">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       x:Uid="infoAdaptiveCapacity" VerticalAlignment="Center">
+                                                Holds / burst
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="1" Margin="11,3,0,3" TextWrapping="Wrap"
+                                                       x:Name="AdaptiveCapacity" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Grid Height="30" x:Name="AdaptiveTemperatureRow">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="*" MaxWidth="156" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       x:Uid="infoAdaptiveTempLimit" VerticalAlignment="Center">
+                                                Temp limit
+                                            </TextBlock>
+                                            <ProgressBar HorizontalAlignment="Stretch" CornerRadius="8" MinHeight="16"
+                                                         Grid.Column="1" x:Name="AdaptiveTemperatureBar" />
+                                            <TextBlock Grid.Column="2" Margin="11,3,0,3"
+                                                       x:Name="AdaptiveTemperature" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Grid MinHeight="30" x:Name="AdaptiveTemperatureStateRow">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       x:Uid="infoAdaptiveTempState" VerticalAlignment="Center">
+                                                Temp state
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="1" Margin="11,3,0,3" TextWrapping="Wrap"
+                                                       x:Name="AdaptiveTemperatureState" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Grid MinHeight="30" x:Name="AdaptiveTurboRow">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       x:Uid="infoAdaptiveTurbo" VerticalAlignment="Center">
+                                                Boost time
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="1" Margin="11,3,0,3" TextWrapping="Wrap"
+                                                       x:Name="AdaptiveTurbo" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+
                             <!-- Секция Характеристики процессора -->
                             <Grid Margin="6,8,1,23" x:Name="CpuDetails">
                                 <!-- Секция Характеристики -->

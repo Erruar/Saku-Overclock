@@ -3626,4 +3626,46 @@ Set up a personalized undervolting level that will be applied to all premade pre
   <data name="Info_GenerateDebugReport.Text" xml:space="preserve">
     <value>Debug report</value>
   </data>
+  <data name="Info_AdaptivePower.Text" xml:space="preserve">
+    <value>Smart TDP optimization</value>
+  </data>
+  <data name="Info_AdaptiveThermal.Text" xml:space="preserve">
+    <value>Cooling and temperature</value>
+  </data>
+  <data name="infoAdaptiveState.Text" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="infoAdaptiveLimit.Text" xml:space="preserve">
+    <value>Power limit</value>
+  </data>
+  <data name="infoAdaptiveSweetSpot.Text" xml:space="preserve">
+    <value>Sweet spot</value>
+  </data>
+  <data name="infoAdaptiveBoost.Text" xml:space="preserve">
+    <value>Boost left</value>
+  </data>
+  <data name="infoAdaptiveLimiter.Text" xml:space="preserve">
+    <value>Limited by</value>
+  </data>
+  <data name="infoAdaptiveCooling.Text" xml:space="preserve">
+    <value>Cooling</value>
+  </data>
+  <data name="infoAdaptiveCapacity.Text" xml:space="preserve">
+    <value>Holds / burst</value>
+  </data>
+  <data name="infoAdaptiveTempLimit.Text" xml:space="preserve">
+    <value>Temp limit</value>
+  </data>
+  <data name="infoAdaptiveTempState.Text" xml:space="preserve">
+    <value>Temp mode</value>
+  </data>
+  <data name="infoAdaptiveTurbo.Text" xml:space="preserve">
+    <value>Boost time</value>
+  </data>
+  <data name="Info_AdaptiveLearning" xml:space="preserve">
+    <value>learning</value>
+  </data>
+  <data name="Info_AdaptiveCalibrating" xml:space="preserve">
+    <value>calibrating</value>
+  </data>
 </root>

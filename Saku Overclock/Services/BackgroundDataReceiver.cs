@@ -14,6 +14,7 @@ public class BackgroundDataReceiver(ILogger<BackgroundDataReceiver> logger) : IB
     
     private MemoryMappedFile? _mmf;
     private MemoryMappedViewAccessor? _accessor;
+    private readonly AdaptiveMetricsReader _adaptiveReader = new();
     private bool _isMemoryInitialized;
     private bool _isStaticDataInitialized; // Parse static strings only once
     
@@ -40,6 +41,7 @@ public class BackgroundDataReceiver(ILogger<BackgroundDataReceiver> logger) : IB
                     if (_isMemoryInitialized && TryReadSensors(out var sharedData))
                     {
                         MapDataToModel(ref sharedData);
+                        _sensorsInformation.Adaptive = _adaptiveReader.Read();
                         DataUpdated?.Invoke(this, _sensorsInformation);
                     }
                 }
@@ -211,5 +213,6 @@ public class BackgroundDataReceiver(ILogger<BackgroundDataReceiver> logger) : IB
         _cts?.Dispose();
         _accessor?.Dispose();
         _mmf?.Dispose();
+        _adaptiveReader.Dispose();
     }
 }

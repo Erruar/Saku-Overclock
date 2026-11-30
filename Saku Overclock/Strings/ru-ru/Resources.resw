@@ -3624,4 +3624,46 @@ Asus. Может не поддерживаться на
   <data name="Info_GenerateDebugReport.Text" xml:space="preserve">
     <value>Создать отчёт</value>
   </data>
+  <data name="Info_AdaptivePower.Text" xml:space="preserve">
+    <value>Умная оптимизация TDP</value>
+  </data>
+  <data name="Info_AdaptiveThermal.Text" xml:space="preserve">
+    <value>Охлаждение и температура</value>
+  </data>
+  <data name="infoAdaptiveState.Text" xml:space="preserve">
+    <value>Состояние</value>
+  </data>
+  <data name="infoAdaptiveLimit.Text" xml:space="preserve">
+    <value>Лимит мощности</value>
+  </data>
+  <data name="infoAdaptiveSweetSpot.Text" xml:space="preserve">
+    <value>Sweet spot</value>
+  </data>
+  <data name="infoAdaptiveBoost.Text" xml:space="preserve">
+    <value>Остаток буста</value>
+  </data>
+  <data name="infoAdaptiveLimiter.Text" xml:space="preserve">
+    <value>Ограничивает</value>
+  </data>
+  <data name="infoAdaptiveCooling.Text" xml:space="preserve">
+    <value>Охлаждение</value>
+  </data>
+  <data name="infoAdaptiveCapacity.Text" xml:space="preserve">
+    <value>Держит / рывок</value>
+  </data>
+  <data name="infoAdaptiveTempLimit.Text" xml:space="preserve">
+    <value>Лимит темп.</value>
+  </data>
+  <data name="infoAdaptiveTempState.Text" xml:space="preserve">
+    <value>Режим темп.</value>
+  </data>
+  <data name="infoAdaptiveTurbo.Text" xml:space="preserve">
+    <value>Время буста</value>
+  </data>
+  <data name="Info_AdaptiveLearning" xml:space="preserve">
+    <value>изучается</value>
+  </data>
+  <data name="Info_AdaptiveCalibrating" xml:space="preserve">
+    <value>калибровка</value>
+  </data>
 </root>

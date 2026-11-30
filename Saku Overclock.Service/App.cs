@@ -47,6 +47,7 @@ public static class App
         builder.Services.AddSingleton<ICpuService, CpuService>();
         builder.Services.AddSingleton<IAdaptiveFeatureHost, AdaptiveFeatureHost>();
         builder.Services.AddSingleton<IAdaptiveStateMachineService, AdaptiveStateMachineService>();
+        builder.Services.AddSingleton<IAdaptiveMetricsWriterService, AdaptiveMetricsWriterService>();
         builder.Services.AddSingleton<IOcFinderService, OcFinderService>();
         builder.Services.AddSingleton<IApplyerService, ApplyerService>();
         builder.Services.AddSingleton<IBackgroundDataUpdater, BackgroundDataUpdater>();

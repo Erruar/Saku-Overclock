@@ -85,6 +85,8 @@ public sealed partial class ИнформацияPage
     private static readonly string Pstate = "InfoPSTState".GetLocalized(); // P-State
     private static readonly string OtherState = "InfoOtherState".GetLocalized(); // Other
     private static readonly string PowerDisabled = "Info_PowerSumInfo_Disabled".GetLocalized(); // Отключен
+    private static readonly string AdaptiveLearning = "Info_AdaptiveLearning".GetLocalized(); // Изучается
+    private static readonly string AdaptiveCalibrating = "Info_AdaptiveCalibrating".GetLocalized(); // Калибровка
     private bool _vrmTimingsDetected; // Флаг инициализации типа изменения таймингов VRM
     private double _prevSlow; // Динамическое изменение таймингов VRM
     private double _prevFast; // Динамическое изменение таймингов VRM
@@ -593,6 +595,8 @@ public sealed partial class ИнформацияPage
             {
                 return;
             }
+
+            UpdateAdaptiveInfo(_selectedGroup == 0 ? _sensorsInformation.Adaptive : null);
 
             if (!_isIntegratedGpuPresent && !_sensorsInformation.IsNvidiaGpuAvailable)
             {
@@ -1240,6 +1244,83 @@ public sealed partial class ИнформацияPage
     }
 
     /// <summary>
+    ///     Секция адаптивных функций: видна только на вкладке процессора и только при активных адаптивных функциях
+    /// </summary>
+    private void UpdateAdaptiveInfo(AdaptiveMetrics? adaptive)
+    {
+        if (adaptive == null)
+        {
+            AdaptiveDetails.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        AdaptiveDetails.Visibility = Visibility.Visible;
+
+        var power = adaptive.PowerActive ? Visibility.Visible : Visibility.Collapsed;
+        AdaptivePowerPanel.Visibility = power;
+        AdaptiveCoolingRow.Visibility = power;
+        AdaptiveCapacityRow.Visibility = power;
+
+        if (adaptive.PowerActive)
+        {
+            var state = $"{adaptive.PowerState} · {adaptive.PowerSource} · {adaptive.PowerDeviceClass}";
+            if (adaptive.CalibrationLevel >= 0)
+            {
+                state += $" · {AdaptiveCalibrating} {adaptive.CalibrationLevel + 1}/4";
+            }
+
+            AdaptivePowerState.Text = state;
+
+            AdaptivePowerLimit.Text = $"{adaptive.PowerValue:0.#}W/{adaptive.PowerLimitFast:0}W";
+            SetBarMaxValueHelper(AdaptivePowerLimitBar, adaptive.PowerValue, false,
+                Math.Max(1, adaptive.PowerLimitFast));
+
+            if (double.IsFinite(adaptive.SweetSpot))
+            {
+                AdaptiveSweetSpot.Text = $"{adaptive.SweetSpot:0.#}W{(adaptive.SweetSpotOpen ? "+" : string.Empty)}";
+                AdaptiveBoost.Text = $"{adaptive.BoostLeft:0}/{adaptive.BoostBudget:0}s";
+                SetBarMaxValueHelper(AdaptiveBoostBar, adaptive.BoostLeft, false, Math.Max(1, adaptive.BoostBudget));
+            }
+            else
+            {
+                AdaptiveSweetSpot.Text = AdaptiveLearning;
+                AdaptiveBoost.Text = "—";
+                SetBarMaxValueHelper(AdaptiveBoostBar, 0, false, 1);
+            }
+
+            AdaptiveLimiter.Text = $"{adaptive.PowerThrottle} ({adaptive.PowerReason})";
+
+            AdaptiveCooling.Text = double.IsFinite(adaptive.ThermalResistance)
+                ? double.IsFinite(adaptive.ThermalTimeConstant)
+                    ? $"R {adaptive.ThermalResistance:0.00}°C/W · τ {adaptive.ThermalTimeConstant:0}s"
+                    : $"R {adaptive.ThermalResistance:0.00}°C/W · τ {AdaptiveLearning}"
+                : AdaptiveLearning;
+
+            AdaptiveCapacity.Text = double.IsFinite(adaptive.SustainablePower)
+                ? $"{adaptive.SustainablePower:0}W / {(double.IsFinite(adaptive.BurstPower) ? $"{adaptive.BurstPower:0}W" : "—")}"
+                : AdaptiveLearning;
+        }
+
+        var temperature = adaptive.TemperatureActive ? Visibility.Visible : Visibility.Collapsed;
+        AdaptiveTemperatureRow.Visibility = temperature;
+        AdaptiveTemperatureStateRow.Visibility = temperature;
+        if (adaptive.TemperatureActive)
+        {
+            AdaptiveTemperature.Text = adaptive.TemperatureLimit > 0 ? $"{adaptive.TemperatureLimit:0}°C" : "—";
+            SetBarMaxValueHelper(AdaptiveTemperatureBar, adaptive.TemperatureIntensity * 100, false, 100);
+            AdaptiveTemperatureState.Text = $"{adaptive.TemperatureState} ({adaptive.TemperatureReason})";
+        }
+
+        AdaptiveTurboRow.Visibility = adaptive.TurboActive ? Visibility.Visible : Visibility.Collapsed;
+        if (adaptive.TurboActive)
+        {
+            var slow = double.IsFinite(adaptive.TurboSlowTime) ? $"{adaptive.TurboSlowTime:0}" : "—";
+            var fast = double.IsFinite(adaptive.TurboFastTime) ? $" / {adaptive.TurboFastTime:0}" : string.Empty;
+            AdaptiveTurbo.Text = $"{slow}{fast}s · {adaptive.TurboStage}";
+        }
+    }
+
+    /// <summary>
     ///     Помощник обновления текущего и максимального значения ProgressBar
     /// </summary>
     private static void SetBarMaxValueHelper(ProgressBar progressBar, double value, bool higher = true,
@@ -1461,6 +1542,7 @@ public sealed partial class ИнформацияPage
         PowerStatesSection.Visibility = Visibility.Collapsed;
         RamFrequencyDetails.Visibility = Visibility.Collapsed;
         TimingsSection.Visibility = Visibility.Collapsed;
+        AdaptiveDetails.Visibility = Visibility.Collapsed;
     }
 
     /// <summary>
