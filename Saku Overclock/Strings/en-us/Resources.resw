@@ -3662,6 +3662,12 @@ Set up a personalized undervolting level that will be applied to all premade pre
   <data name="infoAdaptiveTurbo.Text" xml:space="preserve">
     <value>Boost time</value>
   </data>
+  <data name="infoAdaptiveUndervolt.Text" xml:space="preserve">
+    <value>Undervolt</value>
+  </data>
+  <data name="infoAdaptiveUndervoltCores.Text" xml:space="preserve">
+    <value>Core margins</value>
+  </data>
   <data name="Info_AdaptiveLearning" xml:space="preserve">
     <value>learning</value>
   </data>

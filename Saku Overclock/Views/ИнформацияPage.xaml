@@ -1548,8 +1548,8 @@
                                         </Grid>
                                         <Grid Height="30">
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="120" />
-                                                <ColumnDefinition Width="*" MaxWidth="156" />
+                                                <ColumnDefinition Width="130" />
+                                                <ColumnDefinition Width="*" MaxWidth="162" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Margin="11,3,0,3"
@@ -1577,8 +1577,8 @@
                                         </Grid>
                                         <Grid Height="30">
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="120" />
-                                                <ColumnDefinition Width="*" MaxWidth="156" />
+                                                <ColumnDefinition Width="130" />
+                                                <ColumnDefinition Width="*" MaxWidth="162" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Margin="11,3,0,3"
@@ -1603,6 +1603,19 @@
                                             </TextBlock>
                                             <TextBlock Grid.Column="1" Margin="11,3,0,3" TextWrapping="Wrap"
                                                        x:Name="AdaptiveLimiter" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Grid MinHeight="30" x:Name="AdaptiveUndervoltRow">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       x:Uid="infoAdaptiveUndervolt" VerticalAlignment="Center">
+                                                Undervolt
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="1" Margin="11,3,0,3" TextWrapping="Wrap"
+                                                       x:Name="AdaptiveUndervolt" VerticalAlignment="Center" />
                                         </Grid>
                                     </StackPanel>
 
@@ -1636,8 +1649,8 @@
                                         </Grid>
                                         <Grid Height="30" x:Name="AdaptiveTemperatureRow">
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="120" />
-                                                <ColumnDefinition Width="*" MaxWidth="156" />
+                                                <ColumnDefinition Width="130" />
+                                                <ColumnDefinition Width="*" MaxWidth="162" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Grid.Column="0" Margin="11,3,0,3"
@@ -1675,6 +1688,19 @@
                                             </TextBlock>
                                             <TextBlock Grid.Column="1" Margin="11,3,0,3" TextWrapping="Wrap"
                                                        x:Name="AdaptiveTurbo" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Grid MinHeight="30" x:Name="AdaptiveUndervoltCoresRow">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Margin="11,5.5,0,3"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       x:Uid="infoAdaptiveUndervoltCores" VerticalAlignment="Top">
+                                                Core margins
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="1" Margin="11,3,0,3" TextWrapping="Wrap"
+                                                       x:Name="AdaptiveUndervoltCores" VerticalAlignment="Center" />
                                         </Grid>
                                     </StackPanel>
                                 </Grid>

@@ -3660,6 +3660,12 @@ Asus. Может не поддерживаться на
   <data name="infoAdaptiveTurbo.Text" xml:space="preserve">
     <value>Время буста</value>
   </data>
+  <data name="infoAdaptiveUndervolt.Text" xml:space="preserve">
+    <value>Андервольт</value>
+  </data>
+  <data name="infoAdaptiveUndervoltCores.Text" xml:space="preserve">
+    <value>Маржи ядер</value>
+  </data>
   <data name="Info_AdaptiveLearning" xml:space="preserve">
     <value>изучается</value>
   </data>

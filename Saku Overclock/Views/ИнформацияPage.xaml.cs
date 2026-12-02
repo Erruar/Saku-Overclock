@@ -1318,6 +1318,33 @@ public sealed partial class ИнформацияPage
             var fast = double.IsFinite(adaptive.TurboFastTime) ? $" / {adaptive.TurboFastTime:0}" : string.Empty;
             AdaptiveTurbo.Text = $"{slow}{fast}s · {adaptive.TurboStage}";
         }
+
+        var undervolt = adaptive.UndervoltActive ? Visibility.Visible : Visibility.Collapsed;
+        AdaptiveUndervoltRow.Visibility = undervolt;
+        AdaptiveUndervoltCoresRow.Visibility = undervolt;
+        if (adaptive.UndervoltActive)
+        {
+            // The exact applied margins first: this is what the user checks after every step
+            var applied = adaptive.UndervoltAppliedCount switch
+            {
+                0 => "stock",
+                1 => $"{adaptive.UndervoltAppliedMin}",
+                _ => $"{adaptive.UndervoltAppliedMin}..{adaptive.UndervoltAppliedMax}"
+            };
+
+            var testing = adaptive.UndervoltStage == "Confirming" && adaptive.UndervoltTestedLevel != 0
+                ? $" · {adaptive.UndervoltTestedLevel} ({adaptive.UndervoltConfirmSeconds:0}s)"
+                : string.Empty;
+
+            var fails = adaptive.UndervoltFailures > 0 ? $" · {adaptive.UndervoltFailures} fails" : string.Empty;
+            AdaptiveUndervolt.Text = $"{applied} · {adaptive.UndervoltStage}/{adaptive.UndervoltPhase}{testing}{fails}";
+
+            var coreMargins = adaptive.UndervoltSlotsText.Length > 0 ? adaptive.UndervoltSlotsText : "—";
+            var safety = adaptive.UndervoltWheaErrors + adaptive.UndervoltCrashes > 0
+                ? $" · WHEA {adaptive.UndervoltWheaErrors} · crashes {adaptive.UndervoltCrashes}"
+                : string.Empty;
+            AdaptiveUndervoltCores.Text = $"{adaptive.UndervoltMode} · {coreMargins} · caps 0x{adaptive.UndervoltOcCapsRaw:X4}{safety}";
+        }
     }
 
     /// <summary>
