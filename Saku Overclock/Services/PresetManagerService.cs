@@ -14,7 +14,7 @@ public class PresetManagerService : IPresetManagerService, IDisposable
     private readonly IAppSettingsService _appSettings;
     private Preset[] _cache = [];
     private readonly Lock _lock = new();
-    private readonly ConcurrentDictionary<int, CancellationTokenSource> _pendingSaves = new();
+    private readonly ConcurrentDictionary<int, (CancellationTokenSource Cts, Preset Preset)> _pendingSaves = new();
 
     public event Action? PresetsUpdated; // Event for UI
 
@@ -93,10 +93,10 @@ public class PresetManagerService : IPresetManagerService, IDisposable
 
     private void ScheduleSend(int index, Preset preset)
     {
-        if (_pendingSaves.TryRemove(index, out var old)) old.Cancel();
+        if (_pendingSaves.TryRemove(index, out var old)) old.Cts.Cancel();
 
         var cts = new CancellationTokenSource();
-        _pendingSaves[index] = cts;
+        _pendingSaves[index] = (cts, preset);
         var token = cts.Token;
 
         _ = Task.Run(async () =>
@@ -104,12 +104,51 @@ public class PresetManagerService : IPresetManagerService, IDisposable
             try { await Task.Delay(250, token); }
             catch (TaskCanceledException) { return; }
 
-            var msg = new PresetUpdateMessage { Index = index, Preset = preset };
-            var json = JsonSerializer.Serialize(msg, IpcJsonContext.Default.PresetUpdateMessage);
-            await _ipc.SendCommandAsync("Set_Preset", json, token);
+            await SendPresetAsync(index, preset, token);
 
             _pendingSaves.TryRemove(index, out _);
         }, token);
+    }
+
+    private Task SendPresetAsync(int index, Preset preset, CancellationToken token = default)
+    {
+        var msg = new PresetUpdateMessage { Index = index, Preset = preset };
+        var json = JsonSerializer.Serialize(msg, IpcJsonContext.Default.PresetUpdateMessage);
+        return _ipc.SendCommandAsync("Set_Preset", json, token);
+    }
+
+    private void FlushPendingSaves()
+    {
+        // Delayed saves are tied to indexes: they must be sent before indexes move
+        foreach (var index in _pendingSaves.Keys)
+        {
+            if (!_pendingSaves.TryRemove(index, out var pending)) continue;
+
+            pending.Cts.Cancel();
+            // Command is written to channel synchronously, order is preserved
+            _ = SendPresetAsync(index, pending.Preset); 
+        }
+    }
+
+    public async Task<bool> MovePresetAsync(int oldIndex, int newIndex)
+    {
+        FlushPendingSaves();
+
+        lock (_lock)
+        {
+            if (oldIndex < 0 || oldIndex >= _cache.Length || newIndex < 0 || newIndex >= _cache.Length) return false;
+
+            var presets = _cache.ToList();
+            var preset = presets[oldIndex];
+            presets.RemoveAt(oldIndex);
+            presets.Insert(newIndex, preset);
+            _cache = [.. presets];
+        }
+
+        var json = JsonSerializer.Serialize(new[] { oldIndex, newIndex }, IpcJsonContext.Default.Int32Array);
+        var res = await _ipc.SendCommandAsync("Move_Preset", json);
+        ApplyFullResponse(res);
+        return !string.IsNullOrEmpty(res);
     }
 
     public async Task AddPresetAsync(Preset preset)
@@ -128,6 +167,7 @@ public class PresetManagerService : IPresetManagerService, IDisposable
 
     public async Task RemovePresetAsync(int index)
     {
+        FlushPendingSaves();
         var json = JsonSerializer.Serialize(index, IpcJsonContext.Default.Int32);
         var res = await _ipc.SendCommandAsync("Remove_Preset", json);
         ApplyFullResponse(res);
@@ -135,6 +175,7 @@ public class PresetManagerService : IPresetManagerService, IDisposable
 
     public async Task RemovePresetsAsync(int[] indices)
     {
+        FlushPendingSaves();
         var json = JsonSerializer.Serialize(indices, IpcJsonContext.Default.Int32Array);
         var res = await _ipc.SendCommandAsync("Remove_Presets", json);
         ApplyFullResponse(res);

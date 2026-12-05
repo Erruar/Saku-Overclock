@@ -189,9 +189,6 @@ public sealed partial class ПресетыPage
         if ((PresetManager.Presets.Length == 0 && AppSettings.Preset != -1) || !isOneSelected)
             AppSettings.Preset = -1;
 
-        // Workaround чтобы все элементы корректно загрузились в PresetsControl
-        PresetsControl.UpdateView();
-
         foreach (var item in PresetsControl.Items)
             if (item.IsSelected)
             {
@@ -205,6 +202,8 @@ public sealed partial class ПресетыPage
                     SelectedPresetDescription.Visibility = Visibility.Visible;
             }
 
+        _presetIndex = AppSettings.Preset;
+        PresetsControl.BringSelectedIntoView();
         InitializeCustomPresetSettings(AppSettings.Preset);
     }
 
@@ -513,6 +512,8 @@ public sealed partial class ПресетыPage
         var selector = new PresetSelector
         {
             Height = 115,
+            IsReorderEnabled = false,
+            IsContextMenuEnabled = false,
             Margin = new Thickness(-7, 0, -18, 0)
         };
 
@@ -523,9 +524,6 @@ public sealed partial class ПресетыPage
                 IconGlyph = PresetTemplates[i].Icon,
                 IsSelected = i == 0
             });
-
-        // Workaround чтобы все элементы корректно загрузились в selector
-        selector.UpdateView();
 
         // Уровень оптимизации: Базовый, Стандартный, Сильный
         var levelCombo = new ComboBox
@@ -762,16 +760,16 @@ public sealed partial class ПресетыPage
         LoadPresets();
     }
 
-    private void EditPresetButton_Click(string presetName, string presetDesc, string glyph)
+    private void SavePresetInfo(int index, string presetName, string presetDesc, string glyph)
     {
         try
         {
             if (presetName != "")
             {
-                PresetManager.Presets[_presetIndex].PresetName = presetName;
-                PresetManager.Presets[_presetIndex].PresetDesc = presetDesc;
-                PresetManager.Presets[_presetIndex].PresetIcon = glyph;
-                PresetManager.UpdatePreset(_presetIndex);
+                PresetManager.Presets[index].PresetName = presetName;
+                PresetManager.Presets[index].PresetDesc = presetDesc;
+                PresetManager.Presets[index].PresetIcon = glyph;
+                PresetManager.UpdatePreset(index);
                 _presetChanging = true;
                 LoadPresets();
                 _presetChanging = false;
@@ -792,7 +790,7 @@ public sealed partial class ПресетыPage
         }
     }
 
-    private async void DeletePresetButton_Click()
+    private async Task DeletePresetAsync(int index)
     {
         try
         {
@@ -812,14 +810,24 @@ public sealed partial class ПресетыPage
             var result = await delDialog.ShowAsync();
             if (result == ContentDialogResult.Primary)
             {
-                var indexPreset = AppSettings.Preset > -1 ? AppSettings.Preset : 0;
+                if (index < 0 || index >= PresetManager.Presets.Length) return;
+
+                var selected = AppSettings.Preset;
+                var countBefore = PresetManager.Presets.Length;
 
                 _presetChanging = true;
-                await PresetManager.RemovePresetAsync(indexPreset);
+                await PresetManager.RemovePresetAsync(index);
                 _presetChanging = false;
 
-                AppSettings.Preset = PresetManager.Presets.Length > 0 ? 0 : -1;
-                _presetIndex = AppSettings.Preset;
+                if (PresetManager.Presets.Length == countBefore) return;
+
+                // Удалён выбранный - переходим на первый, иначе остаёмся на том же пресете
+                if (selected == index) selected = PresetManager.Presets.Length > 0 ? 0 : -1;
+                else if (selected > index) selected--;
+
+                AppSettings.Preset = selected;
+                _presetIndex = selected;
+                _doubleClickApplyToken = string.Empty;
 
                 NotificationsService.ShowNotification("DeleteSuccessTitle".GetLocalized(),
                     "DeleteSuccessDesc".GetLocalized(),
@@ -834,18 +842,65 @@ public sealed partial class ПресетыPage
         }
     }
 
-    private async void EditPresetButton_Click_1(object sender, RoutedEventArgs e)
+    private async void EditPresetButton_Click_1(object sender, RoutedEventArgs e) =>
+        await EditPresetAsync(_presetIndex);
+
+    private async void PresetsControl_EditRequested(object? sender, PresetSelectorChangedEventArgs e) =>
+        await EditPresetAsync(PresetsControl.Items.IndexOf(e.AddedItem));
+
+    private async void PresetsControl_DeleteRequested(object? sender, PresetSelectorChangedEventArgs e) =>
+        await DeletePresetAsync(PresetsControl.Items.IndexOf(e.AddedItem));
+
+    private async void PresetsControl_ItemsReordered(object? sender, PresetSelectorReorderedEventArgs e)
     {
         try
         {
-            var presetName = PresetManager.Presets[_presetIndex].PresetName;
-            var presetDesc = PresetManager.Presets[_presetIndex].PresetDesc;
+            // Выбранный пресет остаётся выбранным, меняется только его индекс
+            var selected = PresetsControl.SelectedIndex;
+            var selectedId = selected > -1 && AppSettings.Preset > -1
+                ? PresetManager.Presets[AppSettings.Preset].PresetId
+                : null;
+
+            // Кэш переставляется сразу, до ответа сервиса
+            var move = PresetManager.MovePresetAsync(e.OldIndex, e.NewIndex);
+
+            if (selectedId != null)
+            {
+                AppSettings.Preset = selected;
+                _presetIndex = selected;
+            }
+
+            _doubleClickApplyToken = string.Empty;
+
+            if (await move) return;
+
+            // Сервис не сохранил порядок - возвращаем как было
+            Logger.LogError("Preset reorder was not saved by service");
+            await PresetManager.LoadSettingsAsync();
+            if (selectedId != null)
+                AppSettings.Preset = Array.FindIndex(PresetManager.Presets, p => p.PresetId == selectedId);
+            LoadPresets();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError("Preset reorder failed {ex}", ex);
+        }
+    }
+
+    private async Task EditPresetAsync(int index)
+    {
+        try
+        {
+            if (index < 0 || index >= PresetManager.Presets.Length) return;
+
+            var presetName = PresetManager.Presets[index].PresetName;
+            var presetDesc = PresetManager.Presets[index].PresetDesc;
             if (presetName.Contains("Preset_")) presetName = ГлавнаяPage.TryLocalize(presetName);
 
             if (presetDesc.Contains("Preset_")) presetDesc = ГлавнаяPage.TryLocalize(presetDesc);
 
-            await OpenEditPresetDialog_Click(presetName, presetDesc,
-                PresetManager.Presets[_presetIndex].PresetIcon);
+            await OpenEditPresetDialog_Click(index, presetName, presetDesc,
+                PresetManager.Presets[index].PresetIcon);
         }
         catch (Exception ex)
         {
@@ -853,7 +908,7 @@ public sealed partial class ПресетыPage
         }
     }
 
-    private async Task OpenEditPresetDialog_Click(string presetName, string presetDesc, string presetIcon)
+    private async Task OpenEditPresetDialog_Click(int index, string presetName, string presetDesc, string presetIcon)
     {
         // Создаём элементы интерфейса
         var glyph = new FontIcon { Glyph = presetIcon };
@@ -945,8 +1000,8 @@ public sealed partial class ПресетыPage
 
         // --- Логика результата ---
         if (result == ContentDialogResult.Primary)
-            EditPresetButton_Click(nameBox.Text, descBox.Text, presetIcon);
-        else if (result == ContentDialogResult.Secondary) DeletePresetButton_Click();
+            SavePresetInfo(index, nameBox.Text, descBox.Text, presetIcon);
+        else if (result == ContentDialogResult.Secondary) await DeletePresetAsync(index);
     }
 
     private async void ExportButton_Click(object sender, RoutedEventArgs e)
@@ -1196,28 +1251,8 @@ public sealed partial class ПресетыPage
             EditPresetButton.Visibility = Visibility.Visible;
 
             var selectedIndex = PresetsControl.SelectedIndex;
-            if (selectedIndex > -1 && selectedIndex < PresetManager.Presets.Length &&
-                selectedItem.Text == PresetManager.Presets[selectedIndex].PresetName)
+            if (selectedIndex > -1 && selectedIndex < PresetManager.Presets.Length)
                 AppSettings.Preset = selectedIndex;
-            else
-                for (var presetIndex = 0; presetIndex < PresetManager.Presets.Length; presetIndex++)
-                {
-                    var preset = PresetManager.Presets[presetIndex];
-                    var presetName = preset.PresetName;
-                    var presetDesc = preset.PresetDesc;
-                    if (presetName.Contains("Preset_")) presetName = ГлавнаяPage.TryLocalize(presetName);
-
-                    if (presetDesc.Contains("Preset_")) presetDesc = ГлавнаяPage.TryLocalize(presetDesc);
-
-                    if (presetName == selectedItem.Text &&
-                        (presetDesc == selectedItem.Description || presetName == selectedItem.Description) &&
-                        (preset.PresetIcon == selectedItem.IconGlyph ||
-                         preset.PresetIcon == "\uE718"))
-                    {
-                        AppSettings.Preset = presetIndex;
-                        break;
-                    }
-                }
 
             _presetIndex = AppSettings.Preset;
             InitializeCustomPresetSettings(_presetIndex);
@@ -1237,14 +1272,11 @@ public sealed partial class ПресетыPage
         AppSettings.Preset = targetIndex;
 
         _presetIndex = targetIndex;
-        foreach (var item in PresetsControl.Items)
-        {
-            if (item.IsSelected) item.IsSelected = false;
-        }
-
         if (PresetsControl.Items.Count > targetIndex)
-            PresetsControl.Items[targetIndex].IsSelected = true;
-        PresetsControl.UpdateView();
+        {
+            PresetsControl.Select(PresetsControl.Items[targetIndex]);
+            PresetsControl.BringSelectedIntoView();
+        }
 
         _presetChanging = false;
     }

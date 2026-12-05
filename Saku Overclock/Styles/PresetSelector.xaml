@@ -10,52 +10,89 @@
     <UserControl.Resources>
         <ThemeShadow x:Name="SharedShadow" />
     </UserControl.Resources>
-    <Grid>
+    <Grid Background="Transparent">
         <!-- Presets switching -->
-        <FlipView x:Name="FlipViewContainer" 
-                  Background="Transparent">
-            <FlipView.ItemTemplate>
-                <DataTemplate>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                        <ItemsControl ItemsSource="{Binding}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal"/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="local:PresetItem">
-                                    <ToggleButton Padding="5" 
-                                                  CornerRadius="28" 
-                                                  Margin="6,0,6,5"
-                                                  HorizontalAlignment="Stretch"
-                                                  VerticalAlignment="Stretch"
-                                                  Shadow="{ThemeResource SharedShadow}" 
-                                                  Translation="0,0,20"
-                                                  IsChecked="{x:Bind IsSelected, Mode=OneWay}"
-                                                  Width="115"
-                                                  Click="ToggleButton_Click"
-                                                  ToolTipService.ToolTip="{x:Bind Description}">
-                                        <StackPanel Orientation="Vertical"
-                                                    Margin="-2,0"
-                                                    HorizontalAlignment="Center">
-                                            <FontIcon Glyph="{x:Bind IconGlyph}"
-                                                      FontFamily="ms-appx:///Assets/Fonts/Segoe Fluent Icons.ttf#Segoe Fluent Icons"
-                                                      FontSize="30"
-                                                      HorizontalAlignment="Center"/>
-                                            <TextBlock Text="{x:Bind Text}"
-                                                       FontSize="11" Margin="0,0,0,-10"
-                                                       TextWrapping="Wrap"
-                                                       TextAlignment="Center"
-                                                       HorizontalAlignment="Center"/>
-                                        </StackPanel>
-                                    </ToggleButton>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
+        <ListView x:Name="ItemsList"
+                  ItemsSource="{x:Bind Items}"
+                  SelectionMode="None"
+                  IsItemClickEnabled="True"
+                  ItemClick="ItemsList_ItemClick"
+                  CanDragItems="{x:Bind IsReorderEnabled, Mode=OneWay}"
+                  CanReorderItems="{x:Bind IsReorderEnabled, Mode=OneWay}"
+                  AllowDrop="{x:Bind IsReorderEnabled, Mode=OneWay}"
+                  DragItemsStarting="ItemsList_DragItemsStarting"
+                  DragItemsCompleted="ItemsList_DragItemsCompleted"
+                  ContextRequested="ItemsList_ContextRequested"
+                  ContextCanceled="ItemsList_ContextCanceled"
+                  Background="Transparent"
+                  ScrollViewer.HorizontalScrollMode="Enabled"
+                  ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                  ScrollViewer.VerticalScrollMode="Disabled"
+                  ScrollViewer.VerticalScrollBarVisibility="Disabled">
+            <ListView.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <ItemsStackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </ListView.ItemsPanel>
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0" />
+                    <Setter Property="MinWidth" Value="0" />
+                    <Setter Property="MinHeight" Value="0" />
+                    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                    <Setter Property="UseSystemFocusVisuals" Value="False" />
+                    <!-- Без стандартной подсветки ListViewItem: вся визуализация на ToggleButton -->
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListViewItem">
+                                <ContentPresenter VerticalContentAlignment="Stretch"
+                                                  VerticalAlignment="Stretch" />
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="local:PresetItem">
+                    <!-- Ввод получает Grid, чтобы ListView мог перетаскивать элемент: кнопка перехватила бы указатель -->
+                    <Grid Background="Transparent"
+                          Opacity="{x:Bind ContentOpacity, Mode=OneWay}"
+                          ToolTipService.ToolTip="{x:Bind ToolTip, Mode=OneWay}"
+                          PointerEntered="Item_PointerEntered"
+                          PointerExited="Item_PointerExited"
+                          PointerPressed="Item_PointerPressed"
+                          PointerReleased="Item_PointerEntered"
+                          PointerCanceled="Item_PointerExited"
+                          PointerCaptureLost="Item_PointerExited"
+                          PointerWheelChanged="Item_PointerWheelChanged">
+                        <ToggleButton Padding="5"
+                                      CornerRadius="28"
+                                      Margin="6,0,6,5"
+                                      Width="115"
+                                      VerticalAlignment="Stretch"
+                                      IsHitTestVisible="False"
+                                      IsTabStop="False"
+                                      Shadow="{ThemeResource SharedShadow}"
+                                      Translation="0,0,20"
+                                      IsChecked="{x:Bind IsSelected, Mode=OneWay}">
+                            <StackPanel Orientation="Vertical"
+                                        Margin="-2,0"
+                                        HorizontalAlignment="Center">
+                                <FontIcon Glyph="{x:Bind IconGlyph, Mode=OneWay}"
+                                          FontFamily="ms-appx:///Assets/Fonts/Segoe Fluent Icons.ttf#Segoe Fluent Icons"
+                                          FontSize="30"
+                                          HorizontalAlignment="Center" />
+                                <TextBlock Text="{x:Bind Text, Mode=OneWay}"
+                                           FontSize="11" Margin="0,0,0,-10"
+                                           TextWrapping="Wrap"
+                                           TextAlignment="Center"
+                                           HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </ToggleButton>
+                    </Grid>
                 </DataTemplate>
-            </FlipView.ItemTemplate>
-        </FlipView>
+            </ListView.ItemTemplate>
+        </ListView>
     </Grid>
 </UserControl>

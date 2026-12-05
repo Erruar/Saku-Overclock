@@ -111,8 +111,13 @@
             </Grid.ColumnDefinitions>
             <Grid Grid.Column="0" Margin="4,-77,28,0" CornerRadius="8" HorizontalAlignment="Stretch"
                   VerticalAlignment="Stretch">
-                <local:PresetSelector Height="115"
+                <local:PresetSelector Height="116" Margin="0,1,0,0"
                                       SelectionChanged="PresetsControl_SelectionChanged"
+                                      ItemsReordered="PresetsControl_ItemsReordered"
+                                      EditRequested="PresetsControl_EditRequested"
+                                      DeleteRequested="PresetsControl_DeleteRequested"
+                                      IsReorderEnabled="True"
+                                      IsContextMenuEnabled="True"
                                       x:Name="PresetsControl" VerticalAlignment="Stretch"
                                       HorizontalAlignment="Stretch" />
             </Grid>

@@ -31,6 +31,12 @@ public interface IPresetManagerService
     Task AddPremadePresetAsync(AddPremadePresetRequest request);
 
     /// <summary>
+    ///     Move preset to new position
+    /// </summary>
+    /// <returns>False if the service did not save the new order</returns>
+    Task<bool> MovePresetAsync(int oldIndex, int newIndex);
+
+    /// <summary>
     ///     Remove preset by index
     /// </summary>
     Task RemovePresetAsync(int index);
