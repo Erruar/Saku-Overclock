@@ -2062,6 +2062,9 @@ You can hide this item by disabling this option. It will not be displayed in the
   <data name="Settings_ni_icon_dialog" xml:space="preserve">
     <value>Add element</value>
   </data>
+  <data name="Settings_ni_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
   <data name="Settings_ni_Values_AVGCPUCLK" xml:space="preserve">
     <value>AVG CPU Freq</value>
   </data>

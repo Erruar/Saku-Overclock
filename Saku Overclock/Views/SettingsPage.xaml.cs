@@ -41,6 +41,20 @@ public sealed partial class SettingsPage
 
     private bool _isLoaded; // Флаг загрузки страницы
 
+    private bool _isTrayMonDialogOpen; // Флаг открытого диалога выбора элементов TrayMon
+
+    /// <summary>
+    ///     Доступные показатели для иконок TrayMon (ключи локализации)
+    /// </summary>
+    private static readonly string[] TrayMonElementKeys =
+    [
+        "Settings_ni_Values_STAPM", "Settings_ni_Values_Fast", "Settings_ni_Values_Slow",
+        "Settings_ni_Values_VRMEDC", "Settings_ni_Values_CPUTEMP", "Settings_ni_Values_CPUUsage",
+        "Settings_ni_Values_AVGCPUCLK", "Settings_ni_Values_AVGCPUVOLT", "Settings_ni_Values_GFXCLK",
+        "Settings_ni_Values_GFXTEMP", "Settings_ni_Values_GFXVOLT", "Settings_ni_Values_DgpuFreq",
+        "Settings_ni_Values_DgpuTemp", "Settings_ni_Values_RamUsage"
+    ];
+
     public SettingsPage()
     {
         InitializeComponent();
@@ -548,339 +562,69 @@ public sealed partial class SettingsPage
     }
 
     /// <summary>
-    ///     Диалог добавления иконки TrayMon
+    ///     Диалог выбора элементов TrayMon: чекбокс на каждый показатель.
+    ///     Отмеченные показатели добавляются, снятые - удаляются
     /// </summary>
     private async void AddTrayMonIcon_Click(object sender, object e)
     {
+        if (_isTrayMonDialogOpen) return; // Диалог открывается и по строке настроек, и по кнопке
+        _isTrayMonDialogOpen = true;
+
         try
         {
-            var niLoaderPanel = new StackPanel
+            var elementsPanel = new StackPanel
             {
                 Orientation = Orientation.Vertical,
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                VerticalAlignment = VerticalAlignment.Stretch
+                HorizontalAlignment = HorizontalAlignment.Stretch
             };
+            var elementCheckBoxes = new List<CheckBox>();
+
+            // Обычные чекбоксы вместо комбобокса с всплывающим меню
+            foreach (var elementKey in TrayMonElementKeys)
+            {
+                var elementCheckBox = new CheckBox
+                {
+                    Tag = elementKey,
+                    MinHeight = 36,
+                    Padding = new Thickness(9, 7, 0, 0),
+                    IsChecked = _notifyIcons.Elements.Any(element => element.Name == elementKey),
+                    Content = new TextBlock
+                    {
+                        Text = elementKey.GetLocalized(),
+                        TextWrapping = TextWrapping.Wrap,
+                        VerticalAlignment = VerticalAlignment.Center
+                    },
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    HorizontalContentAlignment = HorizontalAlignment.Left
+                };
+
+                elementCheckBoxes.Add(elementCheckBox);
+                elementsPanel.Children.Add(elementCheckBox);
+            }
+
             var niAddIconDialog = new ContentDialog
             {
                 Title = "Settings_ni_icon_dialog".GetLocalized(),
                 Content = new ScrollViewer
                 {
-                    MaxHeight = 300,
+                    MaxHeight = 320,
+                    Content = elementsPanel,
+                    Padding = new Thickness(0, 0, 6, 0),
                     HorizontalAlignment = HorizontalAlignment.Stretch,
-                    Content = new StackPanel
-                    {
-                        Orientation = Orientation.Vertical,
-                        HorizontalAlignment = HorizontalAlignment.Stretch,
-                        Children =
-                        {
-                            niLoaderPanel
-                        }
-                    }
+                    HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
                 },
-                CloseButtonText = "ThemeDone".GetLocalized(),
-                DefaultButton = ContentDialogButton.Close
+                PrimaryButtonText = "Settings_ni_Add".GetLocalized(),
+                CloseButtonText = "Cancel".GetLocalized(),
+                DefaultButton = ContentDialogButton.Primary
             };
-            try
-            {
-                if (_notifyIcons.Elements.Count != 0)
-                    for (var element = 8; element < _notifyIcons.Elements.Count; element++)
-                    {
-                        var baseNiName = _notifyIcons.Elements[element].Name;
-                        Color baseNiBackground; // Белый 
-                        if (_notifyIcons.Elements[element].Color != "")
-                            try
-                            {
-                                baseNiBackground = ParseColor(_notifyIcons.Elements[element].Color);
-                            }
-                            catch
-                            {
-                                baseNiBackground = Color.FromArgb(255, 255, 255, 255);
-                            }
-                        else
-                            baseNiBackground = Color.FromArgb(255, 255, 255, 255);
-
-                        var sureDelete =
-                            new Button
-                            {
-                                CornerRadius = new CornerRadius(15),
-                                Content = "Delete".GetLocalized()
-                            };
-                        var buttonDelete = new Button
-                        {
-                            VerticalAlignment = VerticalAlignment.Center,
-                            HorizontalAlignment = HorizontalAlignment.Right,
-                            CornerRadius = new CornerRadius(15, 15, 15, 15),
-                            Content = new FontIcon
-                            {
-                                Glyph = "\uE74D"
-                            },
-                            Flyout = new Flyout
-                            {
-                                Content = sureDelete
-                            }
-                        };
-                        var niElementName = new TextBlock
-                        {
-                            MaxWidth = 330,
-                            HorizontalAlignment = HorizontalAlignment.Center,
-                            VerticalAlignment = VerticalAlignment.Center,
-                            TextWrapping = TextWrapping.Wrap,
-                            Text = baseNiName,
-                            FontWeight = new FontWeight(800)
-                        };
-                        var buttonsPanel = new StackPanel
-                        {
-                            Visibility = Visibility.Collapsed,
-                            Orientation = Orientation.Horizontal,
-                            HorizontalAlignment = HorizontalAlignment.Right,
-                            Margin = new Thickness(0, 0, 4, 0),
-                            Children =
-                            {
-                                buttonDelete
-                            }
-                        };
-                        var eachButton = new Button
-                        {
-                            CornerRadius = new CornerRadius(17),
-                            Width = 430,
-                            Content = new Grid
-                            {
-                                MinHeight = 40,
-                                Margin = new Thickness(-15, -5, -15, -6),
-                                CornerRadius = new CornerRadius(4),
-                                VerticalAlignment = VerticalAlignment.Stretch,
-                                HorizontalAlignment = HorizontalAlignment.Stretch,
-                                Children =
-                                {
-                                    new Border
-                                    {
-                                        MinHeight = 40,
-                                        CornerRadius = new CornerRadius(17),
-                                        Width = 430,
-                                        Opacity = _notifyIcons.Elements[element].BgOpacity,
-                                        VerticalAlignment = VerticalAlignment.Stretch,
-                                        HorizontalAlignment = HorizontalAlignment.Stretch,
-                                        Background = new SolidColorBrush
-                                        {
-                                            Color = baseNiBackground
-                                        }
-                                    },
-                                    new Grid
-                                    {
-                                        HorizontalAlignment = HorizontalAlignment.Stretch,
-                                        Children =
-                                        {
-                                            niElementName,
-                                            buttonsPanel
-                                        }
-                                    }
-                                }
-                            }
-                        };
-                        sureDelete.Name = element.ToString();
-                        if (element > 8) eachButton.Margin = new Thickness(0, 10, 0, 0);
-
-                        eachButton.PointerEntered += (_, _) =>
-                        {
-                            niElementName.Margin = new Thickness(-90, 0, 0, 0);
-                            buttonsPanel.Visibility = Visibility.Visible;
-                        };
-                        eachButton.PointerExited += (_, _) =>
-                        {
-                            niElementName.Margin = new Thickness(0);
-                            buttonsPanel.Visibility = Visibility.Collapsed;
-                        };
-                        sureDelete.Click += (_, _) =>
-                        {
-                            try
-                            {
-                                _notifyIcons.Elements.RemoveAt(int.Parse(sureDelete.Name));
-                                _notifyIcons.SaveSettings();
-                                niLoaderPanel.Children.Remove(eachButton);
-                            }
-                            catch
-                            {
-                                niLoaderPanel.Children.Remove(eachButton);
-                            }
-                        };
-                        niLoaderPanel.Children.Add(eachButton);
-                    }
-
-                var newNiIcon = new Button // Добавить новый элемент
-                {
-                    CornerRadius = new CornerRadius(15),
-                    Width = 430,
-                    Style = (Style)Application.Current.Resources["AccentButtonStyle"],
-                    Content = new TextBlock
-                    {
-                        FontWeight = new FontWeight(700),
-                        Text = "ThemeNewName".GetLocalized()
-                    }
-                };
-                if (niLoaderPanel.Children.Count > 0) newNiIcon.Margin = new Thickness(0, 10, 0, 0);
-
-                niLoaderPanel.Children.Add(newNiIcon);
-                // Добавить новую тему
-                newNiIcon.Click += (_, _) =>
-                {
-                    var niIconSelectedComboBox = new ComboBox
-                    {
-                        CornerRadius = new CornerRadius(15, 0, 0, 15),
-                        Width = 300
-                    };
-                    if (!NiIconComboboxElements.Items.Contains("Settings_ni_Values_STAPM".GetLocalized()))
-                        niIconSelectedComboBox.Items.Add(new ComboBoxItem
-                        {
-                            Content = "Settings_ni_Values_STAPM".GetLocalized(),
-                            Name = "Settings_ni_Values_STAPM"
-                        });
-
-                    if (!NiIconComboboxElements.Items.Contains("Settings_ni_Values_Fast".GetLocalized()))
-                        niIconSelectedComboBox.Items.Add(new ComboBoxItem
-                        {
-                            Content = "Settings_ni_Values_Fast".GetLocalized(),
-                            Name = "Settings_ni_Values_Fast"
-                        });
-
-                    if (!NiIconComboboxElements.Items.Contains("Settings_ni_Values_Slow".GetLocalized()))
-                        niIconSelectedComboBox.Items.Add(new ComboBoxItem
-                        {
-                            Content = "Settings_ni_Values_Slow".GetLocalized(),
-                            Name = "Settings_ni_Values_Slow"
-                        });
-
-                    if (!NiIconComboboxElements.Items.Contains("Settings_ni_Values_VRMEDC".GetLocalized()))
-                        niIconSelectedComboBox.Items.Add(new ComboBoxItem
-                        {
-                            Content = "Settings_ni_Values_VRMEDC".GetLocalized(),
-                            Name = "Settings_ni_Values_VRMEDC"
-                        });
-
-                    if (!NiIconComboboxElements.Items.Contains("Settings_ni_Values_CPUTEMP".GetLocalized()))
-                        niIconSelectedComboBox.Items.Add(new ComboBoxItem
-                        {
-                            Content = "Settings_ni_Values_CPUTEMP".GetLocalized(),
-                            Name = "Settings_ni_Values_CPUTEMP"
-                        });
-
-                    if (!NiIconComboboxElements.Items.Contains("Settings_ni_Values_CPUUsage".GetLocalized()))
-                        niIconSelectedComboBox.Items.Add(new ComboBoxItem
-                        {
-                            Content = "Settings_ni_Values_CPUUsage".GetLocalized(),
-                            Name = "Settings_ni_Values_CPUUsage"
-                        });
-
-                    if (!NiIconComboboxElements.Items.Contains("Settings_ni_Values_AVGCPUCLK".GetLocalized()))
-                        niIconSelectedComboBox.Items.Add(new ComboBoxItem
-                        {
-                            Content = "Settings_ni_Values_AVGCPUCLK".GetLocalized(),
-                            Name = "Settings_ni_Values_AVGCPUCLK"
-                        });
-
-                    if (!NiIconComboboxElements.Items.Contains("Settings_ni_Values_AVGCPUVOLT".GetLocalized()))
-                        niIconSelectedComboBox.Items.Add(new ComboBoxItem
-                        {
-                            Content = "Settings_ni_Values_AVGCPUVOLT".GetLocalized(),
-                            Name = "Settings_ni_Values_AVGCPUVOLT"
-                        });
-
-                    if (!NiIconComboboxElements.Items.Contains("Settings_ni_Values_GFXCLK".GetLocalized()))
-                        niIconSelectedComboBox.Items.Add(new ComboBoxItem
-                        {
-                            Content = "Settings_ni_Values_GFXCLK".GetLocalized(),
-                            Name = "Settings_ni_Values_GFXCLK"
-                        });
-
-                    if (!NiIconComboboxElements.Items.Contains("Settings_ni_Values_GFXTEMP".GetLocalized()))
-                        niIconSelectedComboBox.Items.Add(new ComboBoxItem
-                        {
-                            Content = "Settings_ni_Values_GFXTEMP".GetLocalized(),
-                            Name = "Settings_ni_Values_GFXTEMP"
-                        });
-
-                    if (!NiIconComboboxElements.Items.Contains("Settings_ni_Values_GFXVOLT".GetLocalized()))
-                        niIconSelectedComboBox.Items.Add(new ComboBoxItem
-                        {
-                            Content = "Settings_ni_Values_GFXVOLT".GetLocalized(),
-                            Name = "Settings_ni_Values_GFXVOLT"
-                        });
-
-                    if (!NiIconComboboxElements.Items.Contains("Settings_ni_Values_DgpuFreq".GetLocalized()))
-                        niIconSelectedComboBox.Items.Add(new ComboBoxItem
-                        {
-                            Content = "Settings_ni_Values_DgpuFreq".GetLocalized(),
-                            Name = "Settings_ni_Values_DgpuFreq"
-                        });
-
-                    if (!NiIconComboboxElements.Items.Contains("Settings_ni_Values_DgpuTemp".GetLocalized()))
-                        niIconSelectedComboBox.Items.Add(new ComboBoxItem
-                        {
-                            Content = "Settings_ni_Values_DgpuTemp".GetLocalized(),
-                            Name = "Settings_ni_Values_DgpuTemp"
-                        });
-
-                    if (!NiIconComboboxElements.Items.Contains("Settings_ni_Values_RamUsage".GetLocalized()))
-                        niIconSelectedComboBox.Items.Add(new ComboBoxItem
-                        {
-                            Content = "Settings_ni_Values_RamUsage".GetLocalized(),
-                            Name = "Settings_ni_Values_RamUsage"
-                        });
-
-                    if (niIconSelectedComboBox.Items.Count >= 1) niIconSelectedComboBox.SelectedIndex = 0;
-
-                    var niIconAddButtonSuccess = new Button
-                    {
-                        CornerRadius = new CornerRadius(0, 15, 15, 0),
-                        Content = new FontIcon
-                        {
-                            Glyph = "\uEC61"
-                        }
-                    };
-                    newNiIcon.Flyout = new Flyout
-                    {
-                        Content = new StackPanel
-                        {
-                            Orientation = Orientation.Horizontal,
-                            Children =
-                            {
-                                niIconSelectedComboBox,
-                                niIconAddButtonSuccess
-                            }
-                        }
-                    };
-                    niIconAddButtonSuccess.Click += (_, _) =>
-                    {
-                        if (niIconSelectedComboBox.SelectedIndex != -1)
-                            try
-                            {
-                                _notifyIcons.Elements.Add(new NiIconsElements
-                                {
-                                    Name = ((ComboBoxItem)niIconSelectedComboBox.SelectedItem).Name!
-                                });
-                                newNiIcon.Flyout.Hide();
-                                niAddIconDialog.Hide(); 
-                                _notifyIcons.SaveSettings();
-                                InitializeTrayMonIcons();
-                            }
-                            catch (Exception ex)
-                            {
-                                LogHelper.LogError(ex);
-                            }
-                    };
-                };
-            }
-            catch
-            {
-                throw new Exception("NiIcons:Error#1 Cant load themes to edit");
-            }
-
 
             // Use this code to associate the dialog to the appropriate AppWindow by setting
             // the dialog's XamlRoot to the same XamlRoot as an element that is already present in the AppWindow.
             if (ApiInformation.IsApiContractPresent("Windows.Foundation.UniversalApiContract", 8))
                 niAddIconDialog.XamlRoot = XamlRoot;
 
-            await niAddIconDialog.ShowAsync();
+            if (await niAddIconDialog.ShowAsync() == ContentDialogResult.Primary)
+                ApplyTrayMonElementsSelection(elementCheckBoxes);
 
             _notifyIcons.UpdateTrayMonIcons();
         }
@@ -888,6 +632,46 @@ public sealed partial class SettingsPage
         {
             await LogHelper.TraceIt_TraceError(exception);
         }
+        finally
+        {
+            _isTrayMonDialogOpen = false;
+        }
+    }
+
+    /// <summary>
+    ///     Применяет выбор из диалога: добавляет отмеченные элементы и удаляет снятые
+    /// </summary>
+    private void ApplyTrayMonElementsSelection(List<CheckBox> elementCheckBoxes)
+    {
+        var selectedName = _appSettings.NiIconsType >= 0 && _appSettings.NiIconsType < _notifyIcons.Elements.Count
+            ? _notifyIcons.Elements[_appSettings.NiIconsType].Name
+            : null;
+
+        var changed = false;
+        foreach (var elementCheckBox in elementCheckBoxes)
+        {
+            if (elementCheckBox.Tag is not string elementKey) continue;
+
+            var isAdded = _notifyIcons.Elements.Any(element => element.Name == elementKey);
+            if (elementCheckBox.IsChecked == true && !isAdded)
+            {
+                _notifyIcons.Elements.Add(new NiIconsElements { Name = elementKey });
+                changed = true;
+            }
+            else if (elementCheckBox.IsChecked != true && isAdded)
+            {
+                _notifyIcons.Elements.RemoveAll(element => element.Name == elementKey);
+                changed = true;
+            }
+        }
+
+        if (!changed) return;
+
+        // Индексы сместились, поэтому выбор восстанавливается по имени элемента
+        _appSettings.NiIconsType = _notifyIcons.Elements.FindIndex(element => element.Name == selectedName);
+
+        _notifyIcons.SaveSettings();
+        InitializeTrayMonIcons();
     }
 
     /// <summary>

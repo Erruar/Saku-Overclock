@@ -2098,6 +2098,9 @@ Overclock будут проигнорированы,
   <data name="Settings_ni_icon_dialog" xml:space="preserve">
     <value>Добавить элемент</value>
   </data>
+  <data name="Settings_ni_Add" xml:space="preserve">
+    <value>Добавить</value>
+  </data>
   <data name="Settings_ni_Values_AVGCPUCLK" xml:space="preserve">
     <value>Частота ЦП</value>
   </data>
