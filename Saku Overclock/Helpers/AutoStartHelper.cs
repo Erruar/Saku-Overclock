@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Security.Principal;
 using Microsoft.Win32.TaskScheduler;
 using Saku_Overclock.Shared.Contracts;
 
@@ -17,25 +18,29 @@ internal abstract class AutoStartHelper
     /// </summary>
     public static void AutoStartCheckAndFix()
     {
-        using var taskService = new TaskService();
-        var executablePath = GetExecutablePath();
-
         if (AppSettings.AutostartType is 1 or 2)
         {
-            var existingTask = taskService.GetTask(TaskName);
-
-            if (IsTaskValid(existingTask, executablePath))
+            try
             {
-                return; // Task valid
-            }
+                using var taskService = new TaskService();
+                var executablePath = GetExecutablePath();
 
-            RemoveTaskIfExists(taskService, TaskName);
-            CreateStartupTask(taskService, executablePath);
+                if (IsTaskValid(taskService.GetTask(TaskName), executablePath))
+                {
+                    return; // Task valid
+                }
+
+                CreateStartupTask(taskService, executablePath);
+            }
+            catch (Exception ex)
+            {
+                LogHelper.LogError(ex); // Autostart must never crash the app
+            }
         }
         else
         {
             // If autostart disabled - just remove existing task
-            RemoveTaskIfExists(taskService, TaskName);
+            RemoveStartupTask();
         }
     }
 
@@ -44,11 +49,15 @@ internal abstract class AutoStartHelper
     /// </summary>
     public static void SetStartupTask()
     {
-        using var taskService = new TaskService();
-        var executablePath = GetExecutablePath();
-
-        RemoveTaskIfExists(taskService, TaskName);
-        CreateStartupTask(taskService, executablePath);
+        try
+        {
+            using var taskService = new TaskService();
+            CreateStartupTask(taskService, GetExecutablePath());
+        }
+        catch (Exception ex)
+        {
+            LogHelper.LogError(ex);
+        }
     }
 
     /// <summary>
@@ -56,8 +65,18 @@ internal abstract class AutoStartHelper
     /// </summary>
     public static void RemoveStartupTask()
     {
-        using var taskService = new TaskService();
-        RemoveTaskIfExists(taskService, TaskName);
+        try
+        {
+            using var taskService = new TaskService();
+            if (taskService.GetTask(TaskName) != null)
+            {
+                taskService.RootFolder.DeleteTask(TaskName, false);
+            }
+        }
+        catch (Exception ex)
+        {
+            LogHelper.LogError(ex);
+        }
     }
 
     /// <summary>
@@ -67,6 +86,15 @@ internal abstract class AutoStartHelper
     private static string GetExecutablePath()
     {
         return Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "SakuOverclock.exe");
+    }
+
+    /// <summary>
+    ///     Get current user name in DOMAIN\User format
+    /// </summary>
+    private static string GetCurrentUserName()
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        return identity.Name;
     }
 
     /// <summary>
@@ -80,9 +108,25 @@ internal abstract class AutoStartHelper
             return false;
         }
 
+        var definition = task.Definition;
+
+        // Old elevated task from the monolith must not pass validation
+        if (definition.Principal.RunLevel != TaskRunLevel.LUA)
+        {
+            return false;
+        }
+
+        // Trigger must be bound to the current user
+        if (definition.Triggers.Count == 0 ||
+            definition.Triggers[0] is not LogonTrigger trigger ||
+            !string.Equals(trigger.UserId, GetCurrentUserName(), StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
         // Check file path
-        if (task.Definition.Actions.Count == 0 ||
-            task.Definition.Actions[0] is not ExecAction execAction)
+        if (definition.Actions.Count == 0 ||
+            definition.Actions[0] is not ExecAction execAction)
         {
             return false;
         }
@@ -95,6 +139,7 @@ internal abstract class AutoStartHelper
     /// </summary>
     private static void CreateStartupTask(TaskService taskService, string executablePath)
     {
+        var userName = GetCurrentUserName();
         var taskDefinition = taskService.NewTask();
 
         // Main task info
@@ -102,11 +147,13 @@ internal abstract class AutoStartHelper
         taskDefinition.RegistrationInfo.Author = TaskAuthor;
         taskDefinition.RegistrationInfo.Version = new Version("1.0.0");
 
-        // Run rights
-        taskDefinition.Principal.RunLevel = TaskRunLevel.Highest;
+        // Run as current user without elevation
+        taskDefinition.Principal.UserId = userName;
+        taskDefinition.Principal.LogonType = TaskLogonType.InteractiveToken;
+        taskDefinition.Principal.RunLevel = TaskRunLevel.LUA;
 
-        // Trigger: when any user logon system
-        taskDefinition.Triggers.Add(new LogonTrigger { Enabled = true });
+        // Trigger: when the current user logs on
+        taskDefinition.Triggers.Add(new LogonTrigger { Enabled = true, UserId = userName });
 
         // Action: start executable
         taskDefinition.Actions.Add(new ExecAction(executablePath));
@@ -121,33 +168,14 @@ internal abstract class AutoStartHelper
         taskDefinition.Settings.ExecutionTimeLimit = TimeSpan.Zero;
         taskDefinition.Settings.Priority = ProcessPriorityClass.Normal;
 
-        // Register task
+        // Register task (CreateOrUpdate overwrites, no need to delete first)
         taskService.RootFolder.RegisterTaskDefinition(
             TaskName,
             taskDefinition,
             TaskCreation.CreateOrUpdate,
-            null, // Use current user
+            userName,
             null,
             TaskLogonType.InteractiveToken
         );
-    }
-
-    /// <summary>
-    ///     Remove autostart task from task service
-    /// </summary>
-    private static void RemoveTaskIfExists(TaskService taskService, string taskName)
-    {
-        try
-        {
-            var existingTask = taskService.GetTask(taskName);
-            if (existingTask != null)
-            {
-                taskService.RootFolder.DeleteTask(taskName, false);
-            }
-        }
-        catch (Exception ex)
-        {
-            LogHelper.LogError(ex);
-        }
     }
 }
