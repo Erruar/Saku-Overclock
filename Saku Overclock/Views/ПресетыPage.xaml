@@ -90,7 +90,7 @@
         </Grid.RowDefinitions>
         <TextBlock x:Uid="Preset_Name" Text="Пресеты" FontSize="24" Margin="-1,-95,0,0" />
 
-        <Button Click="AddPresetButton_Click" Margin="0,-85,-20,0" VerticalAlignment="Top" BorderBrush="Transparent"
+        <Button x:Name="AddPresetButton" Click="AddPresetButton_Click" Margin="0,-85,-20,0" VerticalAlignment="Top" BorderBrush="Transparent"
                 Background="Transparent" Grid.Row="0" CornerRadius="16"
                 HorizontalAlignment="Right" Height="40" HorizontalContentAlignment="Stretch">
             <Button.RenderTransform>

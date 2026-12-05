@@ -119,6 +119,13 @@ public class PresetManagerService : IPresetManagerService, IDisposable
         ApplyFullResponse(res);
     }
 
+    public async Task AddPremadePresetAsync(AddPremadePresetRequest request)
+    {
+        var json = JsonSerializer.Serialize(request, IpcJsonContext.Default.AddPremadePresetRequest);
+        var res = await _ipc.SendCommandAsync("Add_Premade_Preset", json);
+        ApplyFullResponse(res);
+    }
+
     public async Task RemovePresetAsync(int index)
     {
         var json = JsonSerializer.Serialize(index, IpcJsonContext.Default.Int32);
@@ -165,9 +172,11 @@ public class PresetManagerService : IPresetManagerService, IDisposable
         await _ipc.SendCommandAsync("Export_All_Presets", json);
     }
 
-    public async Task<PresetId> GetNextPresetAsync()
+    public async Task<PresetId> GetNextPresetAsync(PresetCycleScope scope)
     {
-        var json = await _ipc.SendCommandAsync("Get_Next_Preset");
+        var req = new SwitchPresetRequest { Scope = scope };
+        var json = await _ipc.SendCommandAsync("Get_Next_Preset",
+            JsonSerializer.Serialize(req, IpcJsonContext.Default.SwitchPresetRequest));
         var id = JsonSerializer.Deserialize(json, IpcJsonContext.Default.PresetId);
         return id;
     }

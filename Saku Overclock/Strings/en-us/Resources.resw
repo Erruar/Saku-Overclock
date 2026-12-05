@@ -2972,6 +2972,12 @@ All results are saved in notifications</value>
   <data name="Preset_SavedPresetsAddNew.Text" xml:space="preserve">
     <value>Add new </value>
   </data>
+  <data name="Preset_AddMenu_Empty.Text" xml:space="preserve">
+    <value>Empty preset</value>
+  </data>
+  <data name="Preset_AddMenu_Template.Text" xml:space="preserve">
+    <value>Preset from template</value>
+  </data>
   <data name="Preset_UndervoltingDesc.Text" xml:space="preserve">
     <value>Reduces the voltage for lower temperatures and power consumption</value>
   </data>

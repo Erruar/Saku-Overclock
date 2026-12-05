@@ -121,9 +121,11 @@ public partial class CoreGatewayService : IApplyerGateService
         await _ipc.SendCommandAsync("Apply_Preset", json);
     }
     
-    public async Task<PresetId?> SwitchNextPreset()
+    public async Task<PresetId?> SwitchNextPreset(PresetCycleScope scope)
     {
-        var json = await _ipc.SendCommandAsync("Apply_SwitchNextPreset");
+        var req = new SwitchPresetRequest { Scope = scope };
+        var json = await _ipc.SendCommandAsync("Apply_SwitchNextPreset",
+            JsonSerializer.Serialize(req, IpcJsonContext.Default.SwitchPresetRequest));
         return JsonSerializer.Deserialize(json, IpcJsonContext.Default.PresetId);
     }
     

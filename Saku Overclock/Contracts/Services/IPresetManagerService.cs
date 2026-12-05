@@ -1,4 +1,5 @@
-﻿using Saku_Overclock.Shared.Models;
+﻿using Saku_Overclock.Shared.Ipc;
+using Saku_Overclock.Shared.Models;
 using PresetId = Saku_Overclock.Shared.Models.PresetId;
 
 namespace Saku_Overclock.Contracts.Services;
@@ -23,6 +24,11 @@ public interface IPresetManagerService
     ///     Add new preset
     /// </summary>
     Task AddPresetAsync(Preset preset);
+
+    /// <summary>
+    ///     Add new premade preset generated from template by core
+    /// </summary>
+    Task AddPremadePresetAsync(AddPremadePresetRequest request);
 
     /// <summary>
     ///     Remove preset by index
@@ -73,10 +79,11 @@ public interface IPresetManagerService
     Task ImportPresetsAsync(string importFolder, string importFile, bool append = false);
 
     /// <summary>
-    ///     Get next preset (used in hotkeys)
+    ///     Get next preset of the selected category (used in hotkeys)
     /// </summary>
+    /// <param name="scope">Preset category: user presets or template presets</param>
     /// <returns>Next preset config</returns>
-    Task<PresetId> GetNextPresetAsync();
+    Task<PresetId> GetNextPresetAsync(PresetCycleScope scope);
     
     /// <summary>
     ///     Remove virtual state after hotkeys switching

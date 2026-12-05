@@ -5,11 +5,13 @@ using Windows.UI.Text;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Saku_Overclock.Contracts.Services;
 using Saku_Overclock.Helpers;
 using Saku_Overclock.Shared;
 using Saku_Overclock.Shared.Contracts;
+using Saku_Overclock.Shared.Ipc;
 using Saku_Overclock.Shared.Models;
 using Saku_Overclock.Shared.Models.PresetSettings;
 using Saku_Overclock.Styles;
@@ -32,6 +34,7 @@ public sealed partial class ПресетыPage
     private bool _isLoaded; // Загружена ли корректно страница для применения изменений 
     private bool NotReady => !_isLoaded || _presetChanging || AppSettings.Preset < 0;
     private bool _isApplying;
+
     private bool
         _presetChanging = true; // Ожидание окончательной смены пресета на другой. Активируется при смене пресета 
 
@@ -57,7 +60,7 @@ public sealed partial class ПресетыPage
         DataUpdater.DataUpdated -= OnDataUpdated;
         Applyer.OnStringSettingsApplied -= OnPresetApplied;
         Applyer.PresetChanged -= PresetChanged;
-        
+
         Unloaded -= ПресетыPage_Unloaded;
         Loaded -= ПресетыPage_Loaded;
     }
@@ -141,7 +144,7 @@ public sealed partial class ПресетыPage
         if (NotReady) return;
 
         assignmentAction();
-        
+
         PresetManager.UpdatePreset(_presetIndex);
     }
 
@@ -284,7 +287,7 @@ public sealed partial class ПресетыPage
                     sub.MinimumIntegratedGraphicsFrequency.Value = 7;
                 if ((int)sub.MaximumIntegratedGraphicsFrequency.Value > 7)
                     sub.MaximumIntegratedGraphicsFrequency.Value = 7;
-                
+
                 FixedGpuFrequency.Minimum = 0;
                 FixedGpuFrequency.Maximum = 7;
                 FixedGpuFrequency.SliderMaximum = 7;
@@ -294,7 +297,7 @@ public sealed partial class ПресетыPage
             {
                 FixedGpuFrequency.Value = preset.FrequenciesSettings.IntegratedGraphicsFrequency;
             }
-            
+
             FixedIntegratedGpuFrequency.State = sub.MaximumIntegratedGraphicsFrequency.IsEnabled ||
                                                 sub.MinimumIntegratedGraphicsFrequency.IsEnabled ||
                                                 preset.FrequenciesSettings.IntegratedGraphicsFrequency.IsEnabled
@@ -391,7 +394,7 @@ public sealed partial class ПресетыPage
                 break;
         }
     }
-    
+
     private void OnDataUpdated(object? sender, SensorsInformation info)
     {
         DispatcherQueue.TryEnqueue(() =>
@@ -424,7 +427,7 @@ public sealed partial class ПресетыPage
     {
         return Cpu.GetCodenameGeneration() == CodenameGeneration.Fp5;
     }
-    
+
     private static bool IsBristolFamily()
     {
         return Cpu.GetCodenameGeneration() == CodenameGeneration.Fp4;
@@ -497,14 +500,122 @@ public sealed partial class ПресетыPage
         fieldsPanel.Children.Add(nameBox);
         fieldsPanel.Children.Add(descBox);
 
-        // Основная горизонтальная панель
-        var content = new StackPanel
+        // Панель пустого пресета
+        var emptyPanel = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 15
         };
-        content.Children.Add(iconButton);
-        content.Children.Add(fieldsPanel);
+        emptyPanel.Children.Add(iconButton);
+        emptyPanel.Children.Add(fieldsPanel);
+
+        // Панель пресета из шаблона: выбор шаблона (умный режим выбран по умолчанию)
+        var selector = new PresetSelector
+        {
+            Height = 115,
+            Margin = new Thickness(-7, 0, -18, 0)
+        };
+
+        for (var i = 0; i < PresetTemplates.Length; i++)
+            selector.Items.Add(new PresetItem
+            {
+                Text = PresetTemplates[i].NameKey.GetLocalized(),
+                IconGlyph = PresetTemplates[i].Icon,
+                IsSelected = i == 0
+            });
+
+        // Workaround чтобы все элементы корректно загрузились в selector
+        selector.UpdateView();
+
+        // Уровень оптимизации: Базовый, Стандартный, Сильный
+        var levelCombo = new ComboBox
+        {
+            HorizontalAlignment = HorizontalAlignment.Left,
+            SelectedIndex = 1,
+            CornerRadius = new CornerRadius(9),
+            Shadow = (ThemeShadow)Resources["SharedShadow"],
+            Translation = new Vector3(0, 0, 10)
+        };
+        levelCombo.Items.Add(new ComboBoxItem { Content = "Preset_OptimizationLevel_Base/Content".GetLocalized() });
+        levelCombo.Items.Add(new ComboBoxItem { Content = "Preset_OptimizationLevel_Average/Content".GetLocalized() });
+        levelCombo.Items.Add(new ComboBoxItem { Content = "Preset_OptimizationLevel_Strong/Content".GetLocalized() });
+
+        var templatePanel = new StackPanel
+        {
+            Spacing = 8,
+            Margin = new Thickness(0, 8, 0, 0),
+            Visibility = Visibility.Collapsed
+        };
+        templatePanel.Children.Add(selector);
+        templatePanel.Children.Add(new TextBlock
+        {
+            Text = "Preset_OptimizationLevel/Text".GetLocalized(),
+            Margin = new Thickness(0, 8, 0, 0),
+        });
+        templatePanel.Children.Add(levelCombo);
+
+        // Переключатель режима: Пустой / Из шаблона (взаимоисключающий, всегда активен один)
+        var emptyToggle = new ToggleButton
+        {
+            Content = "Preset_AddMenu_Empty/Text".GetLocalized(),
+            CornerRadius = new CornerRadius(16),
+            FontSize = 13,
+            IsChecked = true,
+            Shadow = (ThemeShadow)Resources["SharedShadow"],
+            Translation = new Vector3(0, 0, 10)
+        };
+
+        var templateToggle = new ToggleButton
+        {
+            Content = "Preset_AddMenu_Template/Text".GetLocalized(),
+            CornerRadius = new CornerRadius(16),
+            FontSize = 13,
+            Shadow = (ThemeShadow)Resources["SharedShadow"],
+            Translation = new Vector3(0, 0, 10)
+        };
+
+        RoutedEventHandler emptyToggleHandler = (_, _) =>
+        {
+            if (emptyToggle.IsChecked != true)
+            {
+                emptyToggle.IsChecked = true;
+                return;
+            }
+
+            templateToggle.IsChecked = false;
+            emptyPanel.Visibility = Visibility.Visible;
+            templatePanel.Visibility = Visibility.Collapsed;
+        };
+
+        RoutedEventHandler templateToggleHandler = (_, _) =>
+        {
+            if (templateToggle.IsChecked != true)
+            {
+                templateToggle.IsChecked = true;
+                return;
+            }
+
+            emptyToggle.IsChecked = false;
+            emptyPanel.Visibility = Visibility.Collapsed;
+            templatePanel.Visibility = Visibility.Visible;
+        };
+
+        emptyToggle.Click += emptyToggleHandler;
+        templateToggle.Click += templateToggleHandler;
+
+        var modesPanel = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6
+        };
+        modesPanel.Children.Add(emptyToggle);
+        modesPanel.Children.Add(templateToggle);
+
+        // Основная панель
+        var content = new StackPanel { Spacing = 10 };
+        content.Children.Add(modesPanel);
+        content.Children.Add(emptyPanel);
+        content.Children.Add(templatePanel);
 
         // Создаём диалог
         var dialog = new ContentDialog
@@ -514,7 +625,7 @@ public sealed partial class ПресетыPage
             CloseButtonText = "CancelThis/Text".GetLocalized(),
             PrimaryButtonText = "Param_Preset_New_Name/Content".GetLocalized(),
             Content = content,
-            DefaultButton = ContentDialogButton.Close
+            DefaultButton = ContentDialogButton.Primary
         };
 
         // Обработчик выбора иконки — обновляем иконку при выборе сразу
@@ -544,8 +655,71 @@ public sealed partial class ПресетыPage
         // --- Очистка после диалога ---
         iconButton.Click -= clickHandler;
         SelectionGrid.ItemClick -= itemClickHandler;
+        emptyToggle.Click -= emptyToggleHandler;
+        templateToggle.Click -= templateToggleHandler;
 
-        if (result == ContentDialogResult.Primary) await AddPreset(nameBox.Text, descBox.Text, selectedGlyph);
+        if (result != ContentDialogResult.Primary) return;
+
+        if (templateToggle.IsChecked == true)
+        {
+            var template = PresetTemplates[Math.Max(selector.SelectedIndex, 0)];
+            var level = levelCombo.SelectedIndex switch
+            {
+                0 => OptimizationLevel.Basic,
+                2 => OptimizationLevel.Deep,
+                _ => OptimizationLevel.Standard
+            };
+
+            await AddPresetFromTemplateAsync(template, level);
+        }
+        else await AddPreset(nameBox.Text, descBox.Text, selectedGlyph);
+    }
+
+    private static readonly (PresetType Type, string NameKey, string DescKey, string Icon, bool Adaptive)[]
+        PresetTemplates =
+        [
+            (PresetType.Balance, "Preset_SmartPreset", "Preset_SmartPresetDesc", "\uF4A5", true), // Умный режим
+            (PresetType.Min, "Preset_Min", "Preset_Min_Desc/Text", "\uebc0", false), // Минимум
+            (PresetType.Eco, "Preset_Eco", "Preset_Eco_Desc/Text", "\uec0a", false), // Эко
+            (PresetType.Balance, "Preset_Balance", "Preset_Balance_Desc/Text", "\uec49", false), // Баланс
+            (PresetType.Speed, "Preset_Speed", "Preset_Speed_Desc/Text", "\ue945", false), // Скорость
+            (PresetType.Max, "Preset_Max", "Preset_Max_Desc/Text", "\uEC4A", false) // Максимум
+        ];
+
+    private async Task AddPresetFromTemplateAsync(
+        (PresetType Type, string NameKey, string DescKey, string Icon, bool Adaptive) template,
+        OptimizationLevel level)
+    {
+        try
+        {
+            if (PresetManager.Presets.Length != 0)
+            {
+                AppSettings.Preset += 1;
+                _presetIndex += 1;
+            }
+
+            _presetChanging = true;
+            await PresetManager.AddPremadePresetAsync(new AddPremadePresetRequest
+            {
+                Type = template.Type,
+                Level = level,
+                AdaptiveSmart = template.Adaptive,
+                PresetName = template.NameKey,
+                PresetDesc = template.DescKey,
+                PresetIcon = template.Icon
+            });
+
+            _presetChanging = false;
+            NotificationsService.ShowNotification("SaveSuccessTitle".GetLocalized(),
+                "SaveSuccessDesc".GetLocalized() + " " + template.NameKey.GetLocalized(),
+                InfoBarSeverity.Success);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError("Add preset from template failed {ex}", ex);
+        }
+
+        LoadPresets();
     }
 
     private async Task AddPreset(string presetName, string presetDesc, string glyph)
@@ -1053,12 +1227,12 @@ public sealed partial class ПресетыPage
             Logger.LogError("PresetsControl selection failed {ex}", ex);
         }
     }
-    
+
     private void PresetChanged(Preset preset)
     {
         var targetIndex = Array.FindIndex(PresetManager.Presets, p => p.PresetId.Equals(preset.PresetId));
         if (targetIndex < 0) return;
-        
+
         _presetChanging = true;
         AppSettings.Preset = targetIndex;
 
@@ -1067,14 +1241,14 @@ public sealed partial class ПресетыPage
         {
             if (item.IsSelected) item.IsSelected = false;
         }
-        
+
         if (PresetsControl.Items.Count > targetIndex)
             PresetsControl.Items[targetIndex].IsSelected = true;
         PresetsControl.UpdateView();
-        
+
         _presetChanging = false;
     }
-    
+
     private async void OnPresetApplied(string result)
     {
         try
@@ -1087,9 +1261,12 @@ public sealed partial class ПресетыPage
                 try
                 {
                     ApplyTeach.Target = ApplyButton;
-                    ApplyTeach.Title = result != string.Empty ? "Apply_Warn".GetLocalized() : "Apply_Success".GetLocalized();
+                    ApplyTeach.Title = result != string.Empty
+                        ? "Apply_Warn".GetLocalized()
+                        : "Apply_Success".GetLocalized();
                     ApplyTeach.Subtitle = result != string.Empty ? "Apply_Warn_Desc".GetLocalized() + result : "";
-                    ApplyTeach.IconSource = new SymbolIconSource { Symbol = result != string.Empty ? Symbol.ReportHacked : Symbol.Accept };
+                    ApplyTeach.IconSource = new SymbolIconSource
+                        { Symbol = result != string.Empty ? Symbol.ReportHacked : Symbol.Accept };
                     ApplyTeach.IsOpen = true;
 
                     var infoSet = result != string.Empty ? InfoBarSeverity.Warning : InfoBarSeverity.Success;
@@ -1130,7 +1307,7 @@ public sealed partial class ПресетыPage
         {
             if (_isApplying) return;
             _isApplying = true;
-            
+
             if (_presetIndex > -1 && _presetIndex < PresetManager.Presets.Length)
             {
                 var requiredPreset = PresetManager.Presets[_presetIndex];
@@ -1170,6 +1347,7 @@ public sealed partial class ПресетыPage
                 CpuTemp.Value = CurrentCpuSettings.CpuMaximumTemperature;
                 break;
         }
+
         PresetManager.UpdatePreset(_presetIndex);
     }
 
@@ -1195,6 +1373,7 @@ public sealed partial class ПресетыPage
                 CpuPowerLimit.Value = CurrentCpuSettings.CpuSustainedPowerLimit;
                 break;
         }
+
         PresetManager.UpdatePreset(_presetIndex);
     }
 
@@ -1219,6 +1398,7 @@ public sealed partial class ПресетыPage
                 CpuTurboSlowTime.Value = CurrentCpuSettings.CpuBoostTimeSlow;
                 break;
         }
+
         PresetManager.UpdatePreset(_presetIndex);
     }
 
@@ -1237,6 +1417,7 @@ public sealed partial class ПресетыPage
                 FixedCpuFrequency.Value = CurrentFrequenciesSettings.CpuFrequency;
                 break;
         }
+
         PresetManager.UpdatePreset(_presetIndex);
     }
 
@@ -1266,7 +1447,7 @@ public sealed partial class ПресетыPage
                     FixedGpuFrequency.Value = null;
                     if (CurrentSubsystemsSettings.MinimumIntegratedGraphicsFrequency.Value > 7)
                         CurrentSubsystemsSettings.MinimumIntegratedGraphicsFrequency.Value = 7;
-                    
+
                     FixedGpuFrequency.Value = CurrentSubsystemsSettings.MinimumIntegratedGraphicsFrequency;
                 }
                 else
@@ -1278,6 +1459,7 @@ public sealed partial class ПресетыPage
 
                 break;
         }
+
         PresetManager.UpdatePreset(_presetIndex);
     }
 
@@ -1301,6 +1483,7 @@ public sealed partial class ПресетыPage
                 UndervoltingCpu.Value = CurrentCurveOptimizerOptions.CpuCurveOptimizerUndervoltingLevel;
                 break;
         }
+
         PresetManager.UpdatePreset(_presetIndex);
     }
 

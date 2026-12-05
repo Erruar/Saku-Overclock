@@ -2971,6 +2971,12 @@ Asus. Может не поддерживаться на
   <data name="Preset_SavedPresetsAddNew.Text" xml:space="preserve">
     <value>Добавить </value>
   </data>
+  <data name="Preset_AddMenu_Empty.Text" xml:space="preserve">
+    <value>Пустой пресет</value>
+  </data>
+  <data name="Preset_AddMenu_Template.Text" xml:space="preserve">
+    <value>Пресет из шаблона</value>
+  </data>
   <data name="Preset_UndervoltingDesc.Text" xml:space="preserve">
     <value>Понижение напряжения для повышения энергоэффективности и снижения температур</value>
   </data>
