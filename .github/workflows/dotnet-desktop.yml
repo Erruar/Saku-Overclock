@@ -18,6 +18,18 @@ on:
           - ip
           - sp
           - none
+      publish_release:
+        description: 'Публиковать в релизы'
+        required: true
+        default: 'no'
+        type: choice
+        options:
+          - 'no'
+          - 'yes'
+      release_highlights:
+        description: 'Highlights для релиза (Markdown; необязательно)'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -39,24 +51,65 @@ jobs:
       mode: ${{ steps.check.outputs.mode }}
       msix: ${{ steps.check.outputs.msix }}
       signer: ${{ steps.check.outputs.signer }}
+      publish_release: ${{ steps.check.outputs.publish_release }}
+      release_highlights: ${{ steps.check.outputs.release_highlights }}
+      release_tag: ${{ steps.check.outputs.release_tag }}
+      release_name: ${{ steps.check.outputs.release_name }}
     steps:
-      - name: Determine build mode
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Determine build mode and release metadata
         id: check
         shell: bash
         env:
           EVENT: ${{ github.event_name }}
           DISPATCH_MODE: ${{ inputs.build_mode }}
+          DISPATCH_PUBLISH: ${{ inputs.publish_release }}
+          DISPATCH_HIGHLIGHTS: ${{ inputs.release_highlights }}
           PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
           COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
+          set -euo pipefail
+
           MODE="none"
+          PUBLISH_RELEASE="false"
+          RELEASE_HIGHLIGHTS=""
+
           if [ "$EVENT" = "workflow_dispatch" ]; then
             MODE="$DISPATCH_MODE"
+            if [ "$DISPATCH_PUBLISH" = "yes" ]; then
+              PUBLISH_RELEASE="true"
+            fi
+            RELEASE_HIGHLIGHTS="$DISPATCH_HIGHLIGHTS"
           else
-            if [ "$EVENT" = "pull_request" ]; then MSG="$PR_TITLE"; else MSG="$COMMIT_MSG"; fi
-            echo "Message: $MSG"
-            if [[ "$MSG" =~ build-(is|ss|ip|sp)([^[:alnum:]-]|$) ]]; then
+            if [ "$EVENT" = "pull_request" ]; then
+              MSG="${PR_TITLE}"$'\n'"${PR_BODY}"
+            else
+              MSG="$COMMIT_MSG"
+            fi
+
+            MSG="${MSG//$'\r'/}"
+            HEADER="${MSG%%$'\n'*}"
+            echo "Message header: $HEADER"
+
+            # Supported commit headers: build-is, build-ss, build-ip, build-sp
+            # Adding -r enables release publication, e.g. build-is-r.
+            if [[ "$HEADER" =~ build-(is|ss|ip|sp)(-r)?([^[:alnum:]-]|$) ]]; then
               MODE="${BASH_REMATCH[1]}"
+              if [[ "${BASH_REMATCH[2]}" == "-r" ]]; then
+                PUBLISH_RELEASE="true"
+              fi
+
+              if [ "$MSG" != "$HEADER" ]; then
+                RELEASE_HIGHLIGHTS="${MSG#*$'\n'}"
+              fi
+            fi
+
+            # PRs may build normally, but must never publish GitHub Releases.
+            if [ "$EVENT" = "pull_request" ]; then
+              PUBLISH_RELEASE="false"
             fi
           fi
 
@@ -68,10 +121,35 @@ jobs:
             *)  MODE=none; MSIX=false; SIGNER=none ;;
           esac
 
-          echo "Mode=$MODE msix=$MSIX signer=$SIGNER"
-          echo "mode=$MODE"     >> "$GITHUB_OUTPUT"
-          echo "msix=$MSIX"     >> "$GITHUB_OUTPUT"
-          echo "signer=$SIGNER" >> "$GITHUB_OUTPUT"
+          # Build the DEV release tag from the app's actual ClientVersion.
+          VERSION="$(python3 -c 'import xml.etree.ElementTree as ET; print(ET.parse("Saku Overclock/Version.props").findtext(".//ClientVersion", "").strip())')"
+          if [[ ! "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid or missing ClientVersion in Saku Overclock/Version.props: '$VERSION'" >&2
+            exit 1
+          fi
+          MAJOR_MINOR="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"
+          RELEASE_TAG="Saku-Overclock-${VERSION}-Debug-v${MAJOR_MINOR}"
+          RELEASE_NAME="Saku Overclock ${VERSION} Debug v${MAJOR_MINOR}"
+
+          echo "Mode=$MODE msix=$MSIX signer=$SIGNER publish_release=$PUBLISH_RELEASE"
+          echo "Release tag: $RELEASE_TAG"
+          echo "Release name: $RELEASE_NAME"
+
+          {
+            echo "mode=$MODE"
+            echo "msix=$MSIX"
+            echo "signer=$SIGNER"
+            echo "publish_release=$PUBLISH_RELEASE"
+            echo "release_tag=$RELEASE_TAG"
+            echo "release_name=$RELEASE_NAME"
+          } >> "$GITHUB_OUTPUT"
+
+          DELIMITER="HIGHLIGHTS_$(python3 -c 'import uuid; print(uuid.uuid4().hex)')"
+          {
+            echo "release_highlights<<$DELIMITER"
+            printf '%s\n' "$RELEASE_HIGHLIGHTS"
+            echo "$DELIMITER"
+          } >> "$GITHUB_OUTPUT"
 
   build-unpackaged:
     needs: check-commit
@@ -210,7 +288,7 @@ jobs:
           retention-days: 1
           compression-level: 1
 
-  # MSIX: building in parralel, not signing
+  # MSIX: building in parallel, not signing
   build-msix:
     needs: check-commit
     if: needs.check-commit.outputs.msix == 'true'
@@ -273,7 +351,7 @@ jobs:
             /p:EnableMsixTooling=true `
             /p:GenerateAppxPackageOnBuild=true `
             /p:AppxPackageSigningEnabled=false `
-            /p:AppxPackageDir="${{ github.workspace }}\BuildArtifacts\MSIX\" `
+            /p:AppxPackageDir="${{ github.workspace }}\BuildArtifacts\MSIX\\" `
             /p:AppxBundle=Never
 
       - name: Stage MSIX
@@ -446,3 +524,90 @@ jobs:
           name: Saku-Overclock-Signed-MSIX
           path: SignPath_Out/**/*.msix
           if-no-files-found: error
+
+  publish-release:
+    needs: [check-commit, sign-test, sign-signpath]
+    if: >-
+      ${{ !cancelled()
+      && needs.check-commit.outputs.publish_release == 'true'
+      && (
+        (needs.check-commit.outputs.signer == 'test' && needs.sign-test.result == 'success')
+        || (needs.check-commit.outputs.signer == 'signpath' && needs.sign-signpath.result == 'success')
+      ) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download signed build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: Saku-Overclock-*
+          merge-multiple: true
+          path: release-input
+
+      - name: Prepare release assets and notes
+        id: release
+        shell: bash
+        env:
+          RELEASE_HIGHLIGHTS: ${{ needs.check-commit.outputs.release_highlights }}
+        run: |
+          set -euo pipefail
+
+          mkdir -p release-assets
+          mapfile -t installers < <(find release-input -type f -iname '*-Setup.exe' | sort)
+          mapfile -t msi_files < <(find release-input -type f -iname '*.msi' | sort)
+          mapfile -t msix_files < <(find release-input -type f -iname '*.msix' | sort)
+
+          if [ "${#installers[@]}" -ne 1 ]; then
+            echo "Expected exactly one Setup.exe, found ${#installers[@]}" >&2
+            find release-input -type f -print >&2
+            exit 1
+          fi
+          if [ "${#msi_files[@]}" -ne 1 ]; then
+            echo "Expected exactly one MSI, found ${#msi_files[@]}" >&2
+            find release-input -type f -print >&2
+            exit 1
+          fi
+          if [ "${#msix_files[@]}" -gt 1 ]; then
+            echo "Expected zero or one MSIX, found ${#msix_files[@]}" >&2
+            find release-input -type f -print >&2
+            exit 1
+          fi
+
+          cp "${installers[0]}" "release-assets/SakuOverclock-Setup.exe"
+          cp "${msi_files[0]}" "release-assets/SakuOverclock-OEM-MSI.msi"
+
+          if [ "${#msix_files[@]}" -eq 1 ]; then
+            cp "${msix_files[0]}" "release-assets/SakuOverclock-System.msix"
+          fi
+
+          HIGHLIGHTS="${RELEASE_HIGHLIGHTS//$'\r'/}"
+          if [[ -z "${HIGHLIGHTS//[[:space:]]/}" ]]; then
+            HIGHLIGHTS='* No highlights provided'
+          fi
+
+          {
+            printf '> This is a test version for debugging\n\n'
+            printf '**Highlights:**\n\n'
+            printf '%s\n' "$HIGHLIGHTS"
+          } > release-notes.md
+
+          echo "Release assets:"
+          ls -lh release-assets
+          echo "Release notes:"
+          cat release-notes.md
+
+      - name: Publish DEV release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.check-commit.outputs.release_tag }}
+          name: ${{ needs.check-commit.outputs.release_name }}
+          body_path: release-notes.md
+          files: release-assets/*
+          prerelease: true
+          draft: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          target_commitish: ${{ github.sha }}
+          make_latest: false
