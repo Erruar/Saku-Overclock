@@ -70,7 +70,7 @@ App may ask to install **PawnIO** driver on first launch. It is required for har
 
 ## UI Design Overview
 
-<p align="center"> <img src="https://raw.githubusercontent.com/Erruar/Saku-Overclock/refs/heads/master/Images/main/overview.png" alt="Saku Overclock UI design overview" width="100%"> </p>
+<p align="center"> <img src="https://raw.githubusercontent.com/Erruar/Saku-Overclock/refs/heads/master/Images/main/overview.webp" alt="Saku Overclock UI design overview" width="100%"> </p>
 
 ## Roadmap
 
