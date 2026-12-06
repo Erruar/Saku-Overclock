@@ -106,10 +106,18 @@ public class UpdateCheckerService(
     public async Task DownloadAndUpdate(Release release,
         IProgress<(double percent, string elapsed, string left)> progress)
     {
+        // Each release carries at most one asset per file type, pick the one
+        // matching how the app itself was installed
+        var installType = InstallTypeHelper.GetInstallType();
+        var extension = installType switch
+        {
+            InstallType.Msix => ".msix",
+            InstallType.OemMsi => ".msi",
+            _ => ".exe"
+        };
+
         var asset = release.Assets.FirstOrDefault(a =>
-                        a.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-                    ?? release.Assets.FirstOrDefault(a =>
-                        a.Name.EndsWith(".msi", StringComparison.OrdinalIgnoreCase));
+            a.Name.EndsWith(extension, StringComparison.OrdinalIgnoreCase));
         if (asset == null)
             throw new InvalidOperationException(
                 "The release does not contain an installer.");
@@ -168,8 +176,8 @@ public class UpdateCheckerService(
             // Delay between launching to fix incomplete download
             await Task.Delay(500);
 
-            // Launch installer
-            await LaunchInstallerWithRetry(tempFilePath);
+            // Launch installer (MSIX opens in AppX Installer, which handles elevation itself)
+            await LaunchInstallerWithRetry(tempFilePath, installType != InstallType.Msix);
         }
         catch
         {
@@ -193,7 +201,7 @@ public class UpdateCheckerService(
     /// <summary>
     ///     Launch new release installing
     /// </summary>
-    private static async Task LaunchInstallerWithRetry(string filePath)
+    private static async Task LaunchInstallerWithRetry(string filePath, bool elevate)
     {
         const int maxRetries = 5;
 
@@ -211,7 +219,7 @@ public class UpdateCheckerService(
                 Process.Start(new ProcessStartInfo
                 {
                     FileName = filePath,
-                    Verb = "runas",
+                    Verb = elevate ? "runas" : string.Empty,
                     UseShellExecute = true
                 });
 
