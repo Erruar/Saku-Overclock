@@ -150,13 +150,14 @@ public partial class App
 
     #region JSON and Initialization
 
-    protected override async void OnLaunched(LaunchActivatedEventArgs args)
+    protected async override void OnLaunched(LaunchActivatedEventArgs args)
     {
         try
         {
             base.OnLaunched(args);
-            GetService<IAppNotificationService>().Show(string.Format("AppNotificationSamplePayload".GetLocalized(),
-                AppContext.BaseDirectory));
+            // TODO: add notification setting to app settings
+            /*GetService<IAppNotificationService>().Show(string.Format("AppNotificationSamplePayload".GetLocalized(),
+                AppContext.BaseDirectory));*/
 
             await GetService<IActivationService>().ActivateAsync(args);
             

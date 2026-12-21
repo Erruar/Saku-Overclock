@@ -3660,7 +3660,7 @@ Set up a personalized undervolting level that will be applied to all premade pre
     <value>Cooling</value>
   </data>
   <data name="infoAdaptiveCapacity.Text" xml:space="preserve">
-    <value>Holds / burst</value>
+    <value>Heat removal</value>
   </data>
   <data name="infoAdaptiveTempLimit.Text" xml:space="preserve">
     <value>Temp limit</value>
@@ -3682,5 +3682,32 @@ Set up a personalized undervolting level that will be applied to all premade pre
   </data>
   <data name="Info_AdaptiveCalibrating" xml:space="preserve">
     <value>calibrating</value>
+  </data>
+  <data name="Info_AdaptiveCoolingFormat" xml:space="preserve">
+    <value>{0:0.00} °C/W · warm-up {1}</value>
+  </data>
+  <data name="Info_AdaptiveCapacityFormat" xml:space="preserve">
+    <value>sustained {0} · burst {1}</value>
+  </data>
+  <data name="infoAdaptiveCooling.ToolTipService.ToolTip" xml:space="preserve">
+    <value>How many degrees the CPU heats up per watt above idle, and the warm-up time of the cooling: in this time the temperature covers about 2/3 of the way to its steady value. The lower both values, the better the cooling</value>
+  </data>
+  <data name="infoAdaptiveCapacity.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Power the cooling removes for as long as needed without bringing the CPU to its temperature limit, and power that can be held until the end of the boost window from the current temperature</value>
+  </data>
+  <data name="infoACPUThrottleTime.Text" xml:space="preserve">
+    <value>Time to throttle</value>
+  </data>
+  <data name="infoACPUThrottleTime.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Estimated time until the CPU reaches its temperature limit at the current load</value>
+  </data>
+  <data name="Info_ThrottleActive" xml:space="preserve">
+    <value>Active throttling</value>
+  </data>
+  <data name="Info_ThrottleNotHeating" xml:space="preserve">
+    <value>Not heating</value>
+  </data>
+  <data name="Info_ThrottleNotExpected" xml:space="preserve">
+    <value>Not expected</value>
   </data>
 </root>

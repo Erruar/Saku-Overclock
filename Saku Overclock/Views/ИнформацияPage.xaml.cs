@@ -87,6 +87,11 @@ public sealed partial class ИнформацияPage
     private static readonly string PowerDisabled = "Info_PowerSumInfo_Disabled".GetLocalized(); // Отключен
     private static readonly string AdaptiveLearning = "Info_AdaptiveLearning".GetLocalized(); // Изучается
     private static readonly string AdaptiveCalibrating = "Info_AdaptiveCalibrating".GetLocalized(); // Калибровка
+    private static readonly string AdaptiveCoolingFormat = "Info_AdaptiveCoolingFormat".GetLocalized(); // 0.45 °C/Вт · прогрев 85s
+    private static readonly string AdaptiveCapacityFormat = "Info_AdaptiveCapacityFormat".GetLocalized(); // долго 120W · рывок 160W
+    private static readonly string ThrottleActive = "Info_ThrottleActive".GetLocalized(); // Активный троттлинг
+    private static readonly string ThrottleNotHeating = "Info_ThrottleNotHeating".GetLocalized(); // Нет нагрева
+    private static readonly string ThrottleNotExpected = "Info_ThrottleNotExpected".GetLocalized(); // Не ожидается
     private bool _vrmTimingsDetected; // Флаг инициализации типа изменения таймингов VRM
     private double _prevSlow; // Динамическое изменение таймингов VRM
     private double _prevFast; // Динамическое изменение таймингов VRM
@@ -841,6 +846,15 @@ public sealed partial class ИнформацияPage
                 $"{_sensorsInformation.CpuTempValue:0.###}C/{maxTemp:0.###}C";
             SetBarMaxValueHelper(CpuTemperatureBar, _sensorsInformation.CpuTempValue, false, maxTemp);
 
+            CpuThrottleTime.Text = _sensorsInformation.CpuThrottleState switch
+            {
+                ThrottleForecast.Countdown => $"{Math.Max(1, Math.Round(_sensorsInformation.CpuThrottleTime)):0}s",
+                ThrottleForecast.Throttling => ThrottleActive,
+                ThrottleForecast.NotHeating => ThrottleNotHeating,
+                ThrottleForecast.NotExpected => ThrottleNotExpected,
+                _ => "—"
+            };
+
             // APU temp
             var apuTemp = _sensorsInformation.ApuTempValue;
             var apuTempLimit = _sensorsInformation.ApuTempLimit;
@@ -1290,14 +1304,18 @@ public sealed partial class ИнформацияPage
 
             AdaptiveLimiter.Text = $"{adaptive.PowerThrottle} ({adaptive.PowerReason})";
 
+            // Heating per watt above idle and how long the cooler takes to warm up (thermal resistance and time constant)
             AdaptiveCooling.Text = double.IsFinite(adaptive.ThermalResistance)
-                ? double.IsFinite(adaptive.ThermalTimeConstant)
-                    ? $"R {adaptive.ThermalResistance:0.00}°C/W · τ {adaptive.ThermalTimeConstant:0}s"
-                    : $"R {adaptive.ThermalResistance:0.00}°C/W · τ {AdaptiveLearning}"
+                ? string.Format(AdaptiveCoolingFormat, adaptive.ThermalResistance,
+                    double.IsFinite(adaptive.ThermalTimeConstant)
+                        ? $"{adaptive.ThermalTimeConstant:0}s"
+                        : AdaptiveLearning)
                 : AdaptiveLearning;
 
+            // Power the cooler holds for a long time / for the rest of the boost window from the current temperature
             AdaptiveCapacity.Text = double.IsFinite(adaptive.SustainablePower)
-                ? $"{adaptive.SustainablePower:0}W / {(double.IsFinite(adaptive.BurstPower) ? $"{adaptive.BurstPower:0}W" : "—")}"
+                ? string.Format(AdaptiveCapacityFormat, $"{adaptive.SustainablePower:0}W",
+                    double.IsFinite(adaptive.BurstPower) ? $"{adaptive.BurstPower:0}W" : "—")
                 : AdaptiveLearning;
         }
 
@@ -1306,8 +1324,8 @@ public sealed partial class ИнформацияPage
         AdaptiveTemperatureStateRow.Visibility = temperature;
         if (adaptive.TemperatureActive)
         {
-            AdaptiveTemperature.Text = adaptive.TemperatureLimit > 0 ? $"{adaptive.TemperatureLimit:0}°C" : "—";
-            SetBarMaxValueHelper(AdaptiveTemperatureBar, adaptive.TemperatureIntensity * 100, false, 100);
+            /*AdaptiveTemperature.Text = adaptive.TemperatureLimit > 0 ? $"{adaptive.TemperatureLimit:0}°C" : "—";
+            SetBarMaxValueHelper(AdaptiveTemperatureBar, adaptive.TemperatureIntensity * 100, false, 100);*/
             AdaptiveTemperatureState.Text = $"{adaptive.TemperatureState} ({adaptive.TemperatureReason})";
         }
 

@@ -3658,7 +3658,7 @@ Asus. Может не поддерживаться на
     <value>Охлаждение</value>
   </data>
   <data name="infoAdaptiveCapacity.Text" xml:space="preserve">
-    <value>Держит / рывок</value>
+    <value>Теплоотвод</value>
   </data>
   <data name="infoAdaptiveTempLimit.Text" xml:space="preserve">
     <value>Лимит темп.</value>
@@ -3680,5 +3680,32 @@ Asus. Может не поддерживаться на
   </data>
   <data name="Info_AdaptiveCalibrating" xml:space="preserve">
     <value>калибровка</value>
+  </data>
+  <data name="Info_AdaptiveCoolingFormat" xml:space="preserve">
+    <value>{0:0.00} °C/Вт · прогрев {1}</value>
+  </data>
+  <data name="Info_AdaptiveCapacityFormat" xml:space="preserve">
+    <value>долго {0} · рывок {1}</value>
+  </data>
+  <data name="infoAdaptiveCooling.ToolTipService.ToolTip" xml:space="preserve">
+    <value>На сколько градусов процессор нагревается от каждого ватта сверх простоя, и время прогрева системы охлаждения: за это время температура проходит около 2/3 пути до установившейся. Чем меньше оба значения, тем лучше охлаждение</value>
+  </data>
+  <data name="infoAdaptiveCapacity.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Мощность, которую охлаждение отводит сколько угодно долго, не доводя процессор до лимита температуры, и мощность, которую можно держать до конца окна буста от текущей температуры</value>
+  </data>
+  <data name="infoACPUThrottleTime.Text" xml:space="preserve">
+    <value>До троттлинга</value>
+  </data>
+  <data name="infoACPUThrottleTime.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Примерное время до достижения лимита температуры при текущей нагрузке</value>
+  </data>
+  <data name="Info_ThrottleActive" xml:space="preserve">
+    <value>Активный троттлинг</value>
+  </data>
+  <data name="Info_ThrottleNotHeating" xml:space="preserve">
+    <value>Нет нагрева</value>
+  </data>
+  <data name="Info_ThrottleNotExpected" xml:space="preserve">
+    <value>Не ожидается</value>
   </data>
 </root>

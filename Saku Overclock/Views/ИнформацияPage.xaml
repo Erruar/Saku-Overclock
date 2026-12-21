@@ -1647,7 +1647,21 @@
                                             <TextBlock Grid.Column="1" Margin="11,3,0,3" TextWrapping="Wrap"
                                                        x:Name="AdaptiveCapacity" VerticalAlignment="Center" />
                                         </Grid>
-                                        <Grid Height="30" x:Name="AdaptiveTemperatureRow">
+                                        
+                                        <Grid MinHeight="30" x:Name="AdaptiveTemperatureRow">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       x:Uid="infoACPUThrottleTime" VerticalAlignment="Center">
+                                                Time to throttle
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="1" Margin="11,3,0,3"
+                                                       x:Name="CpuThrottleTime" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <!--<Grid Height="30" x:Name="AdaptiveTemperatureRow">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="130" />
                                                 <ColumnDefinition Width="*" MaxWidth="162" />
@@ -1662,7 +1676,7 @@
                                                          Grid.Column="1" x:Name="AdaptiveTemperatureBar" />
                                             <TextBlock Grid.Column="2" Margin="11,3,0,3"
                                                        x:Name="AdaptiveTemperature" VerticalAlignment="Center" />
-                                        </Grid>
+                                        </Grid>-->
                                         <Grid MinHeight="30" x:Name="AdaptiveTemperatureStateRow">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="120" />

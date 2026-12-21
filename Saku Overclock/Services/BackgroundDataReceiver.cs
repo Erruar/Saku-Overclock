@@ -145,6 +145,8 @@ public class BackgroundDataReceiver(ILogger<BackgroundDataReceiver> logger) : IB
         _sensorsInformation.SocVoltage = data.SocVoltage;
         _sensorsInformation.CpuFrequency = data.CpuFrequency;
         _sensorsInformation.CpuVoltage = data.CpuVoltage;
+        _sensorsInformation.CpuThrottleState = (ThrottleForecast)data.CpuThrottleState;
+        _sensorsInformation.CpuThrottleTime = data.CpuThrottleTime;
 
         _sensorsInformation.BatteryUnavailable = data.BatteryUnavailable;
         _sensorsInformation.BatteryPercent = data.BatteryPercent;
