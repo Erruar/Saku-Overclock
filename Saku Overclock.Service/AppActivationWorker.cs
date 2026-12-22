@@ -104,6 +104,10 @@ public class AppActivationWorker(
         
         // 2. Остановка обновления данных
         backgroundDataUpdater.Stop();
+
+        // 3. Корректное завершение: сброс маркера атрибуции краша
+        applyerService.ClearMarker();
+
         await Task.CompletedTask;
     }
 }
