@@ -164,6 +164,8 @@ public class WindowStateManagerService(
     /// </summary>
     private void MainWindow_Closed(object sender, WindowEventArgs args)
     {
+        // Remove tray icon before exiting so it does not linger as a ghost in tray
+        App.GetService<ITrayMenuService>().Dispose();
         Application.Current.Exit();
     }
 }
