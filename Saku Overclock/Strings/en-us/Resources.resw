@@ -844,16 +844,16 @@ power output</value>
   <data name="Unsaved_Target.Title" xml:space="preserve">
     <value>Edit preset error</value>
   </data>
-  <data name="infoAActualL.Text" xml:space="preserve">
+  <data name="infoAActualL.Header" xml:space="preserve">
     <value>Actual Power</value>
   </data>
-  <data name="infoAAVGL.Text" xml:space="preserve">
+  <data name="infoAAVGL.Header" xml:space="preserve">
     <value>Average Power</value>
   </data>
   <data name="infoAStapmC.Text" xml:space="preserve">
     <value>Stapm Current</value>
   </data>
-  <data name="infoAStapmL.Text" xml:space="preserve">
+  <data name="infoAStapmL.Header" xml:space="preserve">
     <value>STAPM Power</value>
   </data>
   <data name="infoBaseC.Text" xml:space="preserve">
@@ -877,6 +877,21 @@ power output</value>
   <data name="infoInstructC.Text" xml:space="preserve">
     <value>Instructions</value>
   </data>
+  <data name="infoPowerUnit.Text" xml:space="preserve">
+    <value>W</value>
+  </data>
+  <data name="infoMaximumPrefix.Text" xml:space="preserve">
+    <value>of</value>
+  </data>
+  <data name="infoPeakPrefix.Text" xml:space="preserve">
+    <value>peak</value>
+  </data>
+  <data name="infoDisabledPrefix.Text" xml:space="preserve">
+    <value>disabled</value>
+  </data>
+  <data name="infoMBPrefix.Text" xml:space="preserve">
+    <value>MB</value>
+  </data>
   <data name="infoL1C.Text" xml:space="preserve">
     <value>L1 Cache</value>
   </data>
@@ -898,17 +913,26 @@ power output</value>
   <data name="infoACPUTEMPC.Text" xml:space="preserve">
     <value>CPU Curr Temp</value>
   </data>
-  <data name="infoACPUTEMPL.Text" xml:space="preserve">
-    <value>CPU Max Temp</value>
+  <data name="infoACPUTEMPL.Header" xml:space="preserve">
+    <value>CPU Temperature</value>
   </data>
-  <data name="infoACPUUSAGE.Text" xml:space="preserve">
+  <data name="infoACPUTEMPL.Unit" xml:space="preserve">
+    <value>℃</value>
+  </data>
+  <data name="infoACPUUSAGE.Header" xml:space="preserve">
     <value>CPU Usage</value>
   </data>
-  <data name="infoDiscreteGpuUsage.Text" xml:space="preserve">
+  <data name="infoACPUUSAGE.Unit" xml:space="preserve">
+    <value>%</value>
+  </data>
+  <data name="infoDiscreteGpuUsage.Header" xml:space="preserve">
     <value>GPU Usage</value>
   </data>
-  <data name="infoAFast.Text" xml:space="preserve">
+  <data name="infoAFast.Header" xml:space="preserve">
     <value>Fast frequency rise time</value>
+  </data>
+  <data name="infoAFast.Unit" xml:space="preserve">
+    <value>s</value>
   </data>
   <data name="infoAGPUTEMPC.Text" xml:space="preserve">
     <value>dGPU Curr Temp</value>
@@ -916,20 +940,26 @@ power output</value>
   <data name="infoAGPUTEMPL.Text" xml:space="preserve">
     <value>dGPU Max Temp</value>
   </data>
-  <data name="infoASlow.Text" xml:space="preserve">
+  <data name="infoASlow.Header" xml:space="preserve">
     <value>Slow frequency rise time</value>
   </data>
-  <data name="infoASOCEDCC.Text" xml:space="preserve">
-    <value>EDC SoC Current</value>
+  <data name="infoASlow.Unit" xml:space="preserve">
+    <value>s</value>
   </data>
-  <data name="infoASOCTDCC.Text" xml:space="preserve">
-    <value>TDC SoC Current</value>
+  <data name="infoASOCEDCC.Header" xml:space="preserve">
+    <value>SoC EDC</value>
   </data>
-  <data name="infoAVRMEDCC.Text" xml:space="preserve">
-    <value>EDC Current</value>
+  <data name="infoASOCTDCC.Header" xml:space="preserve">
+    <value>SoC TDC</value>
   </data>
-  <data name="infoAVRMTDCC.Text" xml:space="preserve">
-    <value>TDC Current</value>
+  <data name="infoAVRMEDCC.Header" xml:space="preserve">
+    <value>VRM EDC</value>
+  </data>
+  <data name="infoAVRMEDCCPill.Header" xml:space="preserve">
+    <value>VRM EDC Current</value>
+  </data>
+  <data name="infoAVRMTDCC.Header" xml:space="preserve">
+    <value>VRM TDC</value>
   </data>
   <data name="infoMMEM.Text" xml:space="preserve">
     <value>Memory</value>
@@ -939,6 +969,9 @@ power output</value>
   </data>
   <data name="infoMModule.Text" xml:space="preserve">
     <value>Modules</value>
+  </data>
+  <data name="infoMSlot.Text" xml:space="preserve">
+    <value>Slot </value>
   </data>
   <data name="infoMProd.Text" xml:space="preserve">
     <value>Producer</value>
@@ -1132,26 +1165,29 @@ Changing P0 state have more chances to crash your system</value>
   <data name="Info_CPU_text.Text" xml:space="preserve">
     <value>Power information</value>
   </data>
-  <data name="Info_GPU_VramFrequency.Text" xml:space="preserve">
+  <data name="Info_GPU_VramFrequency.Header" xml:space="preserve">
     <value>VRAM frequency</value>
   </data>
-  <data name="Info_GPU_VramSize.Text" xml:space="preserve">
+  <data name="Info_GPU_VramFrequency.Unit" xml:space="preserve">
+    <value>GHz</value>
+  </data>
+  <data name="Info_GPU_VramSize.Header" xml:space="preserve">
     <value>VRAM Size</value>
   </data>
-  <data name="Info_GPU_VramType.Text" xml:space="preserve">
+  <data name="Info_GPU_VramType.Header" xml:space="preserve">
     <value>Type</value>
   </data>
-  <data name="Info_GPU_VramWidth.Text" xml:space="preserve">
+  <data name="Info_GPU_VramWidth.Header" xml:space="preserve">
     <value>Width</value>
   </data>
-  <data name="Info_GPU_DriverVersion.Text" xml:space="preserve">
+  <data name="Info_GPU_DriverVersion.Header" xml:space="preserve">
     <value>Driver version</value>
   </data>
   <data name="Info_CommonMetrics.Text" xml:space="preserve">
     <value>Common metrics</value>
   </data>
   <data name="Info_CurrentSensors.Text" xml:space="preserve">
-    <value>Current sensors</value>
+    <value>Current margin</value>
   </data>
   <data name="Info_Tools.Text" xml:space="preserve">
     <value>Tools</value>
@@ -1772,6 +1808,12 @@ AND DO NOT TOUCH IT!</value>
   <data name="infoAFREQCPU.Text" xml:space="preserve">
     <value>Frequency</value>
   </data>
+  <data name="infoAFREQCPUPill.Header" xml:space="preserve">
+    <value>Frequency</value>
+  </data>
+  <data name="infoAFREQCPUPill.Unit" xml:space="preserve">
+    <value>GHz</value>
+  </data>
   <data name="infoAGHZ" xml:space="preserve">
     <value>GHz</value>
   </data>
@@ -1780,6 +1822,12 @@ AND DO NOT TOUCH IT!</value>
   </data>
   <data name="infoAVOLTCPU.Text" xml:space="preserve">
     <value>Voltage</value>
+  </data>
+  <data name="infoAVOLTCPUPill.Header" xml:space="preserve">
+    <value>Voltage</value>
+  </data>
+  <data name="infoAVOLTCPUPill.Unit" xml:space="preserve">
+    <value>V</value>
   </data>
   <data name="InfoCPU.Text" xml:space="preserve">
     <value>CPU</value>
@@ -1799,8 +1847,8 @@ AND DO NOT TOUCH IT!</value>
   <data name="infoAAPUPower.Text" xml:space="preserve">
     <value>Power</value>
   </data>
-  <data name="infoAAPUTemp.Text" xml:space="preserve">
-    <value>Temperature</value>
+  <data name="infoAAPUTemp.Header" xml:space="preserve">
+    <value>GPU Temperature</value>
   </data>
   <data name="infoABATChargeRate.Text" xml:space="preserve">
     <value>Current charge rate</value>
@@ -3140,6 +3188,9 @@ Average power limit</value>
   </data>
   <data name="infoAdvancedSpecifications.Text" xml:space="preserve">
     <value>Advanced info</value>
+  </data>
+  <data name="infoVrmPowersSpecifications.Text" xml:space="preserve">
+    <value>Powers and boost duration</value>
   </data>
   <data name="infoExpandGraph.ToolTipService.ToolTip" xml:space="preserve">
     <value>Expand the graph</value>

@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Globalization;
 using System.Numerics;
 using System.Text;
 using Microsoft.UI.Xaml;
@@ -9,11 +10,9 @@ using Microsoft.UI.Xaml.Navigation;
 using Microsoft.UI.Xaml.Shapes;
 using Saku_Overclock.Helpers;
 using Windows.Foundation;
-using Windows.UI;
 using Windows.UI.Text;
 using Saku_Overclock.Contracts.Services;
 using Saku_Overclock.Shared;
-using Saku_Overclock.Shared.Contracts;
 using Saku_Overclock.Shared.Models;
 using Brush = Microsoft.UI.Xaml.Media.Brush;
 using Path = System.IO.Path;
@@ -32,7 +31,6 @@ public sealed partial class ИнформацияPage
         public double Max;
     }
 
-    private readonly IAppSettingsService _appSettings = App.GetService<IAppSettingsService>(); // Настройки приложения
     private readonly ICpuGateService _cpu = App.GetService<ICpuGateService>();
     private readonly IBackgroundDataReceiver _dataUpdater = App.GetService<IBackgroundDataReceiver>();
     private readonly IPstateGateService _pstates = App.GetService<IPstateGateService>();
@@ -57,7 +55,6 @@ public sealed partial class ИнформацияPage
     private static readonly Point MaxedPoint = new(65, 54);
     private static readonly Point StartPoint = new(-2, 54);
     private static readonly Point ZeroPoint = new(0, 0);
-    private static readonly CornerRadius DefaultCornerRadius = new(10);
 
     private double
         _maxGfxClock =
@@ -71,6 +68,9 @@ public sealed partial class ИнформацияPage
         _selectedBorderBrush; // Кисть цвета границы выделенной кнопки, используется для кнопок выбора баннера
 
     private int _selectedGroup; // Текущий выбранный баннер, используется для кнопок выбора баннера
+    private int _lastConfiguredGroup = -1;
+    private bool? _lastIntegratedGpuVisibility;
+    private bool? _lastDiscreteGpuVisibility;
     private string _cpuName = "Unknown"; // Название процессора в системе
     private string _ramName = "Unknown"; // Название ОЗУ в системе
     private string _batName = "Unknown"; // Название батареи в системе
@@ -80,11 +80,10 @@ public sealed partial class ИнформацияPage
     private SensorsInformation? _sensorsInformation; // Информация с датчиков
 
     private static readonly string BatFromWall = "InfoBatteryAC".GetLocalized(); // Устройство от сети
-    private static readonly string MhzFreq = "InfoFreqBoundsMHZ".GetLocalized(); // Частота МГц
-    private static readonly string GhzFreq = "infoAGHZ".GetLocalized(); // Частота ГГц
+    private static readonly string MhzFreqUnit = "InfoFreqBoundsMHZ".GetLocalized(); // МГц (Частота)
+    private static readonly string GhzFreq = "infoAGHZ".GetLocalized(); // ГГц (Частота)
     private static readonly string Pstate = "InfoPSTState".GetLocalized(); // P-State
     private static readonly string OtherState = "InfoOtherState".GetLocalized(); // Other
-    private static readonly string PowerDisabled = "Info_PowerSumInfo_Disabled".GetLocalized(); // Отключен
     private static readonly string AdaptiveLearning = "Info_AdaptiveLearning".GetLocalized(); // Изучается
     private static readonly string AdaptiveCalibrating = "Info_AdaptiveCalibrating".GetLocalized(); // Калибровка
     private static readonly string AdaptiveCoolingFormat = "Info_AdaptiveCoolingFormat".GetLocalized(); // 0.45 °C/Вт · прогрев 85s
@@ -92,6 +91,9 @@ public sealed partial class ИнформацияPage
     private static readonly string ThrottleActive = "Info_ThrottleActive".GetLocalized(); // Активный троттлинг
     private static readonly string ThrottleNotHeating = "Info_ThrottleNotHeating".GetLocalized(); // Нет нагрева
     private static readonly string ThrottleNotExpected = "Info_ThrottleNotExpected".GetLocalized(); // Не ожидается
+    private static readonly string VoltUnit = "infoAVOLTCPUPill/Unit".GetLocalized(); // В (напряжение)
+    private static readonly string WattUnit = "infoPowerUnit/Text".GetLocalized(); // Вт (мощность)
+    private static readonly string MbUnit = "infoMBPrefix/Text".GetLocalized(); // МБ (обьём)
     private bool _vrmTimingsDetected; // Флаг инициализации типа изменения таймингов VRM
     private double _prevSlow; // Динамическое изменение таймингов VRM
     private double _prevFast; // Динамическое изменение таймингов VRM
@@ -155,31 +157,6 @@ public sealed partial class ИнформацияPage
     private void OnDataUpdated(object? sender, SensorsInformation info) => _sensorsInformation = info;
 
     /// <summary>
-    ///     Вспомогательный метод для правильной установки цветов элементов
-    /// </summary>
-    private void SetThemeAccentTextForeground()
-    {
-        if (CpuFrequency.Foreground is SolidColorBrush brush)
-        {
-            if (brush.Color == Color.FromArgb(228, 0, 0, 0))
-            {
-                CpuUsageBannerPolygonText.Foreground = brush;
-                CpuUsageBigBannerPolygonText.Foreground = brush;
-                GpuUsageBannerPolygonText.Foreground = brush;
-                GpuUsageBigBannerPolygonText.Foreground = brush;
-                VrmUsageBannerPolygonText.Foreground = brush;
-                VrmUsageBigBannerPolygonText.Foreground = brush;
-                RamUsageBannerPolygonText.Foreground = brush;
-                RamUsageBigBannerPolygonText.Foreground = brush;
-                BatUsageBannerPolygonText.Foreground = brush;
-                BatUsageBigBannerPolygonText.Foreground = brush;
-                PstUsageBannerPolygonText.Foreground = brush;
-                PstUsageBigBannerPolygonText.Foreground = brush;
-            }
-        }
-    }
-
-    /// <summary>
     ///     Основной метод отображения характеристик встроенной видеокарты
     /// </summary>
     private void LoadIntegratedGpuInformation()
@@ -189,16 +166,16 @@ public sealed partial class ИнформацияPage
             if (IntegratedGpuName.Text.Contains("AMD"))
             {
                 var (memorySize, driverVersion) = GetSystemInfo.GetRegistryGpuDriverInformation(IntegratedGpuName.Text);
-                IntegratedVramSize.Text = memorySize;
-                IntegratedDriverVersion.Text = driverVersion;
+                IntegratedVramSize.Unit = memorySize;
+                IntegratedDriverVersion.Unit = driverVersion;
 
                 _isIntegratedGpuPresent = true;
                 if (GpuBannerButton.Visibility == Visibility.Collapsed)
                     GpuBannerButton.Visibility = Visibility.Visible;
             }
 
-            IntegratedVramType.Text = _cachedMemoryType.ToUpper();
-            IntegratedVramWidth.Text = _cachedMemoryModules.Count * 64 + " bit";
+            IntegratedVramType.Unit = _cachedMemoryType.ToUpperInvariant();
+            IntegratedVramWidth.Unit = _cachedMemoryModules.Count * 64 + " bit";
         }
         catch (Exception ex)
         {
@@ -218,10 +195,10 @@ public sealed partial class ИнформацияPage
 
         if (_sensorsInformation != null)
         {
-            DiscreteVramSize.Text = _sensorsInformation.NvidiaVramSize;
-            DiscreteVramType.Text = _sensorsInformation.NvidiaVramType;
-            DiscreteVramWidth.Text = _sensorsInformation.NvidiaVramWidth;
-            DiscreteDriverVersion.Text = _sensorsInformation.NvidiaDriverVersion;
+            DiscreteVramSize.Unit = _sensorsInformation.NvidiaVramSize;
+            DiscreteVramType.Unit = _sensorsInformation.NvidiaVramType;
+            DiscreteVramWidth.Unit = _sensorsInformation.NvidiaVramWidth;
+            DiscreteDriverVersion.Unit = _sensorsInformation.NvidiaDriverVersion;
 
             _isDiscreteGpuInformationLoaded = true;
         }
@@ -262,7 +239,7 @@ public sealed partial class ИнформацияPage
                     (l1Cache, l2Cache, l3Cache), instructionsSet, cpuCaption)
                 = GetSystemInfo.GetCommonMetrics(_cpu.Avx512AvailableByCodename);
 
-            CpuBaseClock.Text = $"{baseClock} MHz";
+            CpuBaseClock.Text = $"{baseClock} {MhzFreqUnit}";
             ProcessorName.Text = _cpuName = name.TrimEnd();
 
             CpuCores.Text = _numberOfLogicalProcessors == _numberOfCores
@@ -272,15 +249,16 @@ public sealed partial class ИнформацияPage
 
             IntegratedGpuName.Text = integratedGpuName;
             DiscreteGpuName.Text = discreteGpuName;
-            L1Cache.Text = $"{l1Cache:0.##} MB";
-            L2Cache.Text = $"{l2Cache:0.##} MB";
-            L3Cache.Text = $"{l3Cache:0.##} MB";
+            L1Cache.Text = $"{l1Cache:0.##} {MbUnit}";
+            L2Cache.Text = $"{l2Cache:0.##} {MbUnit}";
+            L3Cache.Text = $"{l3Cache:0.##} {MbUnit}";
             Instructions.Text = instructionsSet;
             Caption.Text = cpuCaption;
 
             if (_isBristol)
             {
-                FastFrequencyRiseTimeDesc.Text = "Param_CPU_c2_Bristol/Text".GetLocalized();
+                FastFrequencyRiseTime.Header = "Param_CPU_c2_Bristol/Text".GetLocalized();
+                SlowFrequencyRiseTime.Unit = "%";
             }
         }
         catch (Exception ex)
@@ -472,8 +450,6 @@ public sealed partial class ИнформацияPage
                 BatExpandButton, PstExpandButton
             ];
 
-            SetThemeAccentTextForeground();
-
             LoadCpuInformation();
             LoadRamInformation();
             LoadIntegratedGpuInformation();
@@ -488,9 +464,6 @@ public sealed partial class ИнформацияPage
                 PstBannerButton.Shadow = null;
                 VrmBannerButton.Shadow = null;
             }
-
-            RtssButton.IsChecked = _appSettings.RtssMetricsEnabled;
-            NiIconsButton.IsChecked = _appSettings.NiIconsEnabled;
         }
         catch (Exception ex)
         {
@@ -526,72 +499,20 @@ public sealed partial class ИнформацияPage
                 return;
             }
 
-            // Сначала скрываем всё
-            HideAllSections();
+            // Перестраиваем видимость только при смене группы
+            // или изменении доступности графических адаптеров.
+            var integratedGpuVisible = _isIntegratedGpuPresent;
+            var discreteGpuVisible = _sensorsInformation?.IsNvidiaGpuAvailable ?? false;
 
-            if (_selectedGroup != 0)
+            if (_lastConfiguredGroup != _selectedGroup
+                || _lastIntegratedGpuVisibility != integratedGpuVisible
+                || _lastDiscreteGpuVisibility != discreteGpuVisible)
             {
-                CpuSectionComboBox.Visibility = _selectedGroup != 5 ? Visibility.Collapsed : Visibility.Visible;
+                UpdateSectionVisibility();
 
-                switch (_selectedGroup)
-                {
-                    case 1: // GPU
-                        ConfigureSection(
-                            "InfoGPUSectionName".GetLocalized(),
-                            string.Empty,
-                            gpuVisible: true
-                        );
-                        break;
-
-                    case 2: // RAM
-                        ConfigureSection(
-                            "InfoRAMSectionName".GetLocalized(),
-                            _ramName,
-                            ramVisible: true,
-                            ramMainVisible: true
-                        );
-                        break;
-
-                    case 3: // VRM
-                        ConfigureSection(
-                            "VRM",
-                            _cpuName,
-                            vrmVisible: true,
-                            cpuMainVisible: true
-                        );
-                        break;
-
-                    case 4: // Battery
-                        ConfigureSection(
-                            "InfoBatteryName".GetLocalized(),
-                            _batName,
-                            batVisible: true
-                        );
-                        break;
-
-                    case 5: // P-States
-                        ConfigureSection(
-                            "P-States",
-                            _cpuName,
-                            pstVisible: true,
-                            cpuMainVisible: true
-                        );
-                        break;
-                }
-            }
-            else
-            {
-                // CPU по умолчанию
-                HideAllSections();
-
-                PowersSection.Visibility = Visibility.Visible;
-
-                CpuDetails.Visibility = Visibility.Visible;
-                CpuCommonDetails.Visibility = Visibility.Visible;
-                CpuSectionComboBox.Visibility = Visibility.Visible;
-
-                CpuSectionName.Text = "InfoCPUSectionName".GetLocalized();
-                ProcessorName.Text = _cpuName;
+                _lastConfiguredGroup = _selectedGroup;
+                _lastIntegratedGpuVisibility = integratedGpuVisible;
+                _lastDiscreteGpuVisibility = discreteGpuVisible;
             }
 
             RemoveMaxPoints();
@@ -615,8 +536,7 @@ public sealed partial class ИнформацияPage
             var previousMaxBatRate = 0d;
             if (!_doNotTrackBattery)
             {
-                BatteryChargeRate.Text = BatUsageBigBannerPolygonText.Text =
-                    BatUsageBannerPolygonText.Text = $"{_sensorsInformation.BatteryChargeRate:0.##}W";
+                BatteryChargeRate.Text = $"{_sensorsInformation.BatteryChargeRate:0.##}{WattUnit}";
                 var chargeRate = Math.Abs(_sensorsInformation.BatteryChargeRate);
                 SetBarMaxValueHelper(BatteryChargeRateBar, chargeRate);
 
@@ -655,67 +575,53 @@ public sealed partial class ИнформацияPage
 
             if (_sensorsInformation.CpuStapmLimit == 0)
             {
-                StapmPowerLimit.Text = PowerDisabled;
-                StapmLimitBar.ShowError = true;
-                StapmLimitBar.IsIndeterminate = true;
+                StapmLimitPillBar.Maximum = -1;
+                StapmLimitVrmPillBar.Header = "infoAAVGL/Header".GetLocalized();
+                StapmLimitVrmPillBar.Maximum = _sensorsInformation.CpuSlowLimit;
+                StapmLimitVrmPillBar.Value = _sensorsInformation.CpuSlowValue;
             }
             else
             {
-                StapmPowerLimit.Text =
-                    $"{_sensorsInformation.CpuStapmValue:0.###}W/{_sensorsInformation.CpuStapmLimit:0}W";
-                SetBarMaxValueHelper(StapmLimitBar, _sensorsInformation.CpuStapmValue, false,
-                    _sensorsInformation.CpuStapmLimit);
+                StapmLimitPillBar.Maximum = StapmLimitVrmPillBar.Maximum = _sensorsInformation.CpuStapmLimit;
+                StapmLimitPillBar.Value = StapmLimitVrmPillBar.Value = _sensorsInformation.CpuStapmValue;
             }
 
-            ActualPowerLimitText.Text =
-                $"{_sensorsInformation.CpuFastValue:0.###}W/{_sensorsInformation.CpuFastLimit:0}W";
-            ActualLimitBar.Value = _sensorsInformation.CpuFastValue;
-            SetBarMaxValueHelper(ActualLimitBar, _sensorsInformation.CpuFastValue, false,
-                _sensorsInformation.CpuFastLimit);
-
+            ActualLimitPillBar.Maximum = ActualLimitVrmPillBar.Maximum = _sensorsInformation.CpuFastLimit;
+            ActualLimitPillBar.Value = ActualLimitVrmPillBar.Value = _sensorsInformation.CpuFastValue;
             if (_sensorsInformation.CpuSlowLimit == 0 || _sensorsInformation.CpuSlowValue == 0)
             {
-                AveragePowerLimit.Text = PowerDisabled;
-                AverageLimitBar.ShowError = true;
-                AverageLimitBar.IsIndeterminate = true;
+                AverageLimitPillBar.Maximum = -1;
+                StapmLimitVrmPillBar.Maximum = -1;
             }
             else
             {
-                AveragePowerLimit.Text =$"{_sensorsInformation.CpuSlowValue:0.###}W/{_sensorsInformation.CpuSlowLimit:0}W";
-                SetBarMaxValueHelper(AverageLimitBar, _sensorsInformation.CpuSlowValue, false,
-                    _sensorsInformation.CpuSlowLimit);
+                AverageLimitPillBar.Maximum = _sensorsInformation.CpuSlowLimit;
+                AverageLimitPillBar.Value = _sensorsInformation.CpuSlowValue;
             }
 
-            FastFrequencyRiseTime.Text = !_isBristol 
-                ? $"{_sensorsInformation.CpuSlowTimeValue:0.###}s" 
-                : $"{_sensorsInformation.CpuSlowTimeValue:0.###}%";
-            SlowFrequencyRiseTime.Text = $"{_sensorsInformation.CpuStapmTimeValue:0.###}s";
+            FastFrequencyRiseTime.Value = _sensorsInformation.CpuSlowTimeValue;
+            SlowFrequencyRiseTime.Value = _sensorsInformation.CpuStapmTimeValue;
 
             UpdateVrmTimingsDisplay(_sensorsInformation.CpuSlowTimeValue, _sensorsInformation.CpuStapmTimeValue);
 
-            IntegratedGpuPowerLimit.Text =
-                $"{_sensorsInformation.ApuSlowValue:0.###}W/{_sensorsInformation.ApuSlowLimit:0}W";
-
-            VrmTdcCurrent.Text = $"{_sensorsInformation.VrmTdcValue:0.###}A/{_sensorsInformation.VrmTdcLimit:0}A";
-            SocTdcCurrent.Text = $"{_sensorsInformation.SocTdcValue:0.###}A/{_sensorsInformation.SocTdcLimit:0}A";
-            VrmEdcCurrent.Text = VrmEdcCurrent1.Text =
-                $"{_sensorsInformation.VrmEdcValue:0.###}A/{_sensorsInformation.VrmEdcLimit:0}A";
-            SetBarMaxValueHelper(VrmEdcBar, _sensorsInformation.VrmEdcValue, true, _sensorsInformation.VrmEdcLimit);
-            SetBarMaxValueHelper(VrmTdcBar, _sensorsInformation.VrmTdcValue, true, _sensorsInformation.VrmTdcLimit);
+            VrmTdcBar.Value = _sensorsInformation.VrmTdcValue;
+            VrmTdcBar.Maximum = _sensorsInformation.VrmTdcLimit;
+            SocTdcBar.Value = _sensorsInformation.SocTdcValue;
+            SocTdcBar.Maximum = _sensorsInformation.SocTdcLimit;
+            VrmEdcCurrent.Value = _sensorsInformation.VrmEdcValue;
+            VrmEdcCurrent.Maximum = _sensorsInformation.VrmEdcLimit;
+            VrmEdcCurrent1.Value = _sensorsInformation.VrmEdcValue;
 
             VrmUsageBigBanner.Text = VrmUsageBanner.Text =
-                $"{_sensorsInformation.VrmEdcValue:0.###}A\n{_sensorsInformation.CpuFastValue:0.###}W";
-            VrmUsageBigBannerPolygonText.Text =
-                VrmUsageBannerPolygonText.Text = $"{_sensorsInformation.VrmEdcValue:0.###}A";
-            SocEdcCurrent.Text = $"{_sensorsInformation.SocEdcValue:0.###}A/{_sensorsInformation.SocEdcLimit:0}A";
-            SocVoltage.Text = $"{_sensorsInformation.SocVoltage:0.###}V";
+                $"{_sensorsInformation.VrmEdcValue:0.###}A\n{_sensorsInformation.CpuFastValue:0.###} {WattUnit}";
+            SocEdcBar.Value = _sensorsInformation.SocEdcValue;
+            SocEdcBar.Maximum = _sensorsInformation.SocEdcLimit;
+            SocVoltage.Text = $"{_sensorsInformation.SocVoltage:0.###}{VoltUnit}";
             SetBarMaxValueHelper(SocVoltageBar, _sensorsInformation.SocVoltage);
-            SetBarMaxValueHelper(SocEdcBar, _sensorsInformation.SocEdcValue, true, _sensorsInformation.SocEdcLimit);
-            SetBarMaxValueHelper(SocTdcBar, _sensorsInformation.SocTdcValue, true, _sensorsInformation.SocTdcLimit);
 
-            SocPower.Text = $"{_sensorsInformation.SocPower:0.###}W";
-            MemoryClock.Text = $"{_sensorsInformation.MemFrequency:0.###}{MhzFreq}";
-            InfinityFabricClock.Text = $"{_sensorsInformation.FabricFrequency:0.###}{MhzFreq}";
+            SocPower.Text = $"{_sensorsInformation.SocPower:0.###}{WattUnit}";
+            MemoryClock.Text = $"{_sensorsInformation.MemFrequency:0.###}{MhzFreqUnit}";
+            InfinityFabricClock.Text = $"{_sensorsInformation.FabricFrequency:0.###}{MhzFreqUnit}";
             SetBarMaxValueHelper(SocPowerBar, _sensorsInformation.SocPower);
             SetBarMaxValueHelper(MemoryFrequencyBar, _sensorsInformation.MemFrequency);
             SetBarMaxValueHelper(InfinityFabricBar, _sensorsInformation.FabricFrequency);
@@ -761,7 +667,8 @@ public sealed partial class ИнформацияPage
                 // Обновление UI, если значение валидно
                 if (!double.IsNaN(currentValue))
                 {
-                    UpdateButtonText(coreIndex, currentValue, selectedSection);
+                    UpdateButtonText(coreIndex, currentValue);
+                    UpdateButtonSign(coreIndex, selectedSection);
 
                     // Накопление данных для средних значений (только для реальных ядер)
                     if (coreIndex < _numberOfCores && IsValidFrequency(coreFrequency))
@@ -784,8 +691,7 @@ public sealed partial class ИнформацияPage
             if (frequencyCount > 0)
             {
                 var avgFrequency = Math.Round(totalFrequency / frequencyCount, 2);
-                CpuFrequency.Text = $"{avgFrequency} {GhzFreq}";
-                SetBarMaxValueHelper(CpuFrequencyBar, avgFrequency);
+                CpuFrequency.Value = avgFrequency;
 
                 currentPstate = DeterminePState(avgFrequency);
                 PowerStateBar.Value = currentPstate;
@@ -793,15 +699,14 @@ public sealed partial class ИнформацияPage
             }
             else
             {
-                CpuFrequency.Text = $"? {GhzFreq}";
+                CpuFrequency.Value = double.NaN;
             }
 
             // Обновление среднего напряжения
             if (voltageCount > 0)
             {
                 var avgVoltage = totalVoltage / voltageCount;
-                CpuVoltage.Text = $"{avgVoltage:0.###}V";
-                SetBarMaxValueHelper(CpuVoltageBar, avgVoltage);
+                CpuVoltage.Value = avgVoltage;
             }
             else
             {
@@ -827,24 +732,17 @@ public sealed partial class ИнформацияPage
                       $"\n{_sensorsInformation.NvidiaGpuTemperature:0.#}C"
                     : $"{gfxClk:0.###} {GhzFreq}  {gfxTemp:0}C\n{gfxVolt:0.###}V";
 
-            GpuUsageBigBannerPolygonText.Text = GpuUsageBannerPolygonText.Text =
-                _sensorsInformation.IsNvidiaGpuAvailable
-                    ? $"{_sensorsInformation.NvidiaGpuUsage:0.#}%"
-                    : $"{gfxClk:0.###} {GhzFreq}";
+            IntegratedGpuFrequencyBar.Value = gfxClk;
+            IntegratedGpuPowerLimitBar.Value = _sensorsInformation.ApuSlowValue;
+            IntegratedGpuPowerLimitBar.Maximum = _sensorsInformation.ApuSlowLimit;
 
-            GpuFrequency.Text = $"{gfxClk:0.###} {GhzFreq}";
-            SetBarMaxValueHelper(IntegratedGpuFrequencyBar, gfxClk);
-            SetBarMaxValueHelper(IntegratedGpuPowerLimitBar, _sensorsInformation.ApuSlowValue, false,
-                _sensorsInformation.ApuSlowLimit);
-
-            GpuVoltage.Text = $"{gfxVolt:0.###}V";
-            SetBarMaxValueHelper(IntegratedGpuVoltageBar, gfxVolt);
+            IntegratedGpuVoltageBar.Value = gfxVolt;
+            IntegratedGpuVoltageBar.Maximum = 1.55d;
 
             // CPU max temp
             var maxTemp = _sensorsInformation.CpuTempLimit;
-            CpuMaxTempLimit.Text =
-                $"{_sensorsInformation.CpuTempValue:0.###}C/{maxTemp:0.###}C";
-            SetBarMaxValueHelper(CpuTemperatureBar, _sensorsInformation.CpuTempValue, false, maxTemp);
+            CpuTemperaturePillBar.Maximum = maxTemp;
+            CpuTemperaturePillBar.Value = _sensorsInformation.CpuTempValue;
 
             CpuThrottleTime.Text = _sensorsInformation.CpuThrottleState switch
             {
@@ -860,28 +758,21 @@ public sealed partial class ИнформацияPage
             var apuTempLimit = _sensorsInformation.ApuTempLimit;
             var apuRealTemp = !double.IsNaN(apuTemp) && apuTemp > 0 ? apuTemp : gfxTemp;
             var apuRealTempLimit = !double.IsNaN(apuTempLimit) && apuTempLimit > 0 ? apuTempLimit : maxTemp;
-            IntegratedGpuMaxTempLimit.Text =
-                $"{apuRealTemp:0.###}C/" +
-                $"{apuRealTempLimit:0.###}C";
-            SetBarMaxValueHelper(IntegratedGpuTemperatureBar, apuRealTemp, false, apuRealTempLimit);
+            IntegratedGpuTemperatureBar.Value = apuRealTemp;
+            IntegratedGpuTemperatureBar.Maximum = apuRealTempLimit;
 
-            DiscreteGpuFrequency.Text = $"{_sensorsInformation.NvidiaGpuFrequency:0.###} {GhzFreq}";
-            DiscreteGpuTemperature.Text = $"{_sensorsInformation.NvidiaGpuTemperature:0.###}C";
-            DiscreteGpuUsage.Text = $"{_sensorsInformation.NvidiaGpuUsage:0.###}%";
-            DiscreteGpuVramFrequency.Text = $"{_sensorsInformation.NvidiaVramFrequency:0.###} {GhzFreq}";
-            SetBarMaxValueHelper(DiscreteGpuFrequencyBar, _sensorsInformation.NvidiaGpuFrequency);
-            SetBarMaxValueHelper(DiscreteGpuTemperatureBar, _sensorsInformation.NvidiaGpuTemperature);
-            SetBarMaxValueHelper(DiscreteGpuUsageBar, _sensorsInformation.NvidiaGpuUsage);
-            SetBarMaxValueHelper(DiscreteGpuVramFrequencyBar, _sensorsInformation.NvidiaVramFrequency);
+            DiscreteGpuFrequency.Value = _sensorsInformation.NvidiaGpuFrequency;
+            DiscreteGpuTemperature.Value = _sensorsInformation.NvidiaGpuTemperature;
+            DiscreteGpuTemperature.Maximum = 96d;
+            DiscreteGpuUsage.Value = _sensorsInformation.NvidiaGpuUsage;
+            DiscreteGpuVramFrequency.Value = _sensorsInformation.NvidiaVramFrequency;
 
             // CPU usage
             var cpuUsage = _sensorsInformation.CpuUsage;
             var cpuUsageText = $"{cpuUsage:0.#}%";
-            CpuUsage.Text = CpuUsageBigBannerPolygonText.Text =
-                CpuUsageBannerPolygonText.Text = cpuUsageText;
-            CpuUsageBar.Value = cpuUsage;
+            CpuUsage.Value = cpuUsage;
             CpuUsageBanner.Text = CpuUsageBigBanner.Text =
-                cpuUsageText + $"  {CpuFrequency.Text}\n{(CpuVoltage.Text != "?V" ? CpuVoltage.Text : string.Empty)}";
+                cpuUsageText + $"  {CpuFrequency.Value:#0.###} {GhzFreq}\n{(double.IsNaN(CpuVoltage.Value) ? string.Empty : $"{CpuVoltage.Value:#0.###}{VoltUnit}")}";
 
 
             //InfoACPUBanner График
@@ -1204,8 +1095,6 @@ public sealed partial class ИнформацияPage
             }
 
             RamUsage.Text = _sensorsInformation.RamUsage;
-            RamUsageBannerPolygonText.Text = _sensorsInformation.RamUsagePercent + "%";
-            RamUsageBigBannerPolygonText.Text = RamUsageBannerPolygonText.Text;
             RamUsageBigBanner.Text = RamUsage.Text;
             //InfoARAMBanner График
             _busyRam = _sensorsInformation.RamBusy;
@@ -1235,8 +1124,7 @@ public sealed partial class ИнформацияPage
         if (slow == 0 && fast == 0)
         {
             VrmTimingsSign.Text = TimingsNotFoundText;
-            SlowTimePanel.Visibility = Visibility.Collapsed;
-            FastTimePanel.Visibility = Visibility.Collapsed;
+            VrmDetails.Visibility = Visibility.Collapsed;
             _vrmTimingsDetected = true;
             return;
         }
@@ -1285,13 +1173,13 @@ public sealed partial class ИнформацияPage
 
             AdaptivePowerState.Text = state;
 
-            AdaptivePowerLimit.Text = $"{adaptive.PowerValue:0.#}W/{adaptive.PowerLimitFast:0}W";
+            AdaptivePowerLimit.Text = $"{adaptive.PowerValue:0.#}{WattUnit}/{adaptive.PowerLimitFast:0}{WattUnit}";
             SetBarMaxValueHelper(AdaptivePowerLimitBar, adaptive.PowerValue, false,
                 Math.Max(1, adaptive.PowerLimitFast));
 
             if (double.IsFinite(adaptive.SweetSpot))
             {
-                AdaptiveSweetSpot.Text = $"{adaptive.SweetSpot:0.#}W{(adaptive.SweetSpotOpen ? "+" : string.Empty)}";
+                AdaptiveSweetSpot.Text = $"{adaptive.SweetSpot:0.#}{WattUnit}{(adaptive.SweetSpotOpen ? "+" : string.Empty)}";
                 AdaptiveBoost.Text = $"{adaptive.BoostLeft:0}/{adaptive.BoostBudget:0}s";
                 SetBarMaxValueHelper(AdaptiveBoostBar, adaptive.BoostLeft, false, Math.Max(1, adaptive.BoostBudget));
             }
@@ -1306,7 +1194,7 @@ public sealed partial class ИнформацияPage
 
             // Heating per watt above idle and how long the cooler takes to warm up (thermal resistance and time constant)
             AdaptiveCooling.Text = double.IsFinite(adaptive.ThermalResistance)
-                ? string.Format(AdaptiveCoolingFormat, adaptive.ThermalResistance,
+                ? string.Format(CultureInfo.InvariantCulture, AdaptiveCoolingFormat, adaptive.ThermalResistance,
                     double.IsFinite(adaptive.ThermalTimeConstant)
                         ? $"{adaptive.ThermalTimeConstant:0}s"
                         : AdaptiveLearning)
@@ -1314,8 +1202,8 @@ public sealed partial class ИнформацияPage
 
             // Power the cooler holds for a long time / for the rest of the boost window from the current temperature
             AdaptiveCapacity.Text = double.IsFinite(adaptive.SustainablePower)
-                ? string.Format(AdaptiveCapacityFormat, $"{adaptive.SustainablePower:0}W",
-                    double.IsFinite(adaptive.BurstPower) ? $"{adaptive.BurstPower:0}W" : "—")
+                ? string.Format(AdaptiveCapacityFormat, $"{adaptive.SustainablePower:0}{WattUnit}",
+                    double.IsFinite(adaptive.BurstPower) ? $"{adaptive.BurstPower:0}{WattUnit}" : "—")
                 : AdaptiveLearning;
         }
 
@@ -1410,7 +1298,7 @@ public sealed partial class ИнформацияPage
     /// <summary>
     ///     Обновление отображаемого в интерфейсе значения для конкретного индекса
     /// </summary>
-    private void UpdateButtonText(uint index, double value, int section)
+    private void UpdateButtonText(uint index, double value)
     {
         var textBlock = (TextBlock)MainSensorsGrid.FindName($"FreqButtonText_{index}");
         if (textBlock == null)
@@ -1419,22 +1307,37 @@ public sealed partial class ИнформацияPage
         }
 
         textBlock.Text = _selectedGroup is GroupCpu or GroupCpuPst
-            ? FormatCoreValue(value, section)
+            ? $"{value:0.###}"
             : GetGroupSpecificText(index);
+    }
+    
+    /// <summary>
+    ///     Обновление отображаемого в интерфейсе значения для конкретного индекса
+    /// </summary>
+    private void UpdateButtonSign(uint index, int section)
+    {
+        var textBlock = (TextBlock)MainSensorsGrid.FindName($"FreqButtonSign_{index}");
+        if (textBlock == null)
+        {
+            return;
+        }
+
+        if (_selectedGroup is GroupCpu or GroupCpuPst)
+            textBlock.Text = FormatCoreValue(section);
     }
 
     /// <summary>
     ///     Форматирование значения в зависимости от секции
     /// </summary>
-    private static string FormatCoreValue(double value, int section)
+    private static string FormatCoreValue(int section)
     {
         return section switch
         {
-            SectionFrequency => $"{value:0.###} {GhzFreq}",
-            SectionVoltage => $"{value:0.###}V",
-            SectionPower => $"{value:0.###}W",
-            SectionTemperature => $"{value:0.###}C",
-            _ => $"{value:0.###} {GhzFreq}"
+            SectionFrequency => GhzFreq,
+            SectionVoltage => VoltUnit,
+            SectionPower => WattUnit,
+            SectionTemperature => "℃",
+            _ => $"{GhzFreq}"
         };
     }
 
@@ -1488,18 +1391,13 @@ public sealed partial class ИнформацияPage
     {
         return index switch
         {
-            0 => FormatCurrentLimit(_sensorsInformation?.VrmEdcValue, _sensorsInformation?.VrmEdcLimit),
-            1 => FormatCurrentLimit(_sensorsInformation?.VrmTdcValue, _sensorsInformation?.VrmTdcLimit),
-            2 => FormatCurrentLimit(_sensorsInformation?.SocEdcValue, _sensorsInformation?.SocEdcLimit),
-            3 => FormatCurrentLimit(_sensorsInformation?.SocTdcValue, _sensorsInformation?.SocTdcLimit),
+            0 => $"{_sensorsInformation?.VrmEdcValue:0.###}",
+            1 => $"{_sensorsInformation?.VrmTdcValue:0.###}",
+            2 => $"{_sensorsInformation?.SocEdcValue:0.###}",
+            3 => $"{_sensorsInformation?.SocTdcValue:0.###}",
             _ => "0A"
         };
     }
-
-    /// <summary>
-    ///     Форматирование значений тока VRM
-    /// </summary>
-    private static string FormatCurrentLimit(double? value, double? limit) => $"{value:0.###}A/{limit:0.###}A";
     
     private const double FrequencyTolerance = 0.025;
 
@@ -1537,7 +1435,7 @@ public sealed partial class ИнформацияPage
             _ => OtherState
         };
 
-        PowerState.Text = PstUsageBannerPolygonText.Text = PstUsageBigBannerPolygonText.Text = pstateText;
+        PowerState.Text = pstateText;
         PstUsage.Text = PstUsageBigBanner.Text = pstateText + Pstate;
     }
 
@@ -1565,8 +1463,74 @@ public sealed partial class ИнформацияPage
     /// </summary>
     private void HideVoltagePanel()
     {
-        CpuVoltagePanel.Visibility = Visibility.Collapsed;
         CpuVoltage.Visibility = Visibility.Collapsed;
+    }
+
+    /// <summary>
+    ///     Настройка видимости секций при смене группы
+    ///     или доступности графических адаптеров.
+    /// </summary>
+    private void UpdateSectionVisibility()
+    {
+        HideAllSections();
+
+        switch (_selectedGroup)
+        {
+            case GroupGpu:
+                ConfigureSection(
+                    "InfoGPUSectionName".GetLocalized(),
+                    string.Empty,
+                    gpuVisible: true
+                );
+                break;
+
+            case GroupRam:
+                ConfigureSection(
+                    "InfoRAMSectionName".GetLocalized(),
+                    _ramName,
+                    ramVisible: true,
+                    ramMainVisible: true
+                );
+                break;
+
+            case GroupVrm:
+                ConfigureSection(
+                    "VRM",
+                    _cpuName,
+                    vrmVisible: true
+                );
+                break;
+
+            case GroupBattery:
+                ConfigureSection(
+                    "InfoBatteryName".GetLocalized(),
+                    _batName,
+                    batVisible: true
+                );
+                break;
+
+            case GroupCpuPst:
+                ConfigureSection(
+                    "P-States",
+                    _cpuName,
+                    pstVisible: true,
+                    cpuMainVisible: true
+                );
+                break;
+
+            default:
+                ConfigureSection(
+                    "InfoCPUSectionName".GetLocalized(),
+                    _cpuName,
+                    cpuVisible: true,
+                    cpuMainVisible: true
+                );
+                break;
+        }
+
+        CpuSectionComboBox.Visibility = _selectedGroup is GroupCpu or GroupCpuPst
+            ? Visibility.Visible
+            : Visibility.Collapsed;
     }
 
     /// <summary>
@@ -1578,8 +1542,9 @@ public sealed partial class ИнформацияPage
         IntegratedGpuSectionMetrics.Visibility = Visibility.Collapsed;
         DiscreteGpuSectionMetrics.Visibility = Visibility.Collapsed;
         RamDetails.Visibility = Visibility.Collapsed;
-        PowersSection.Visibility = Visibility.Collapsed;
-        CurrentsSection.Visibility = Visibility.Collapsed;
+        AvgPowersSection.Visibility = Visibility.Collapsed;
+        VrmCurrentsSection.Visibility = Visibility.Collapsed;
+        SocCurrentsSection.Visibility = Visibility.Collapsed;
         VrmDetails.Visibility = Visibility.Collapsed;
         BatteryStateSection.Visibility = Visibility.Collapsed;
         BatteryDetails.Visibility = Visibility.Collapsed;
@@ -1609,7 +1574,7 @@ public sealed partial class ИнформацияPage
         CpuSectionName.Text = sectionName;
         ProcessorName.Text = processorText;
 
-        PowersSection.Visibility = cpuVisible ? Visibility.Visible : Visibility.Collapsed;
+        AvgPowersSection.Visibility = cpuVisible ? Visibility.Visible : Visibility.Collapsed;
         CpuDetails.Visibility = cpuVisible ? Visibility.Visible : Visibility.Collapsed;
         IntegratedGpuSectionMetrics.Visibility =
             gpuVisible && _isIntegratedGpuPresent ? Visibility.Visible : Visibility.Collapsed;
@@ -1618,13 +1583,15 @@ public sealed partial class ИнформацияPage
             : Visibility.Collapsed;
         RamDetails.Visibility = ramVisible ? Visibility.Visible : Visibility.Collapsed;
         TimingsSection.Visibility = ramVisible ? Visibility.Visible : Visibility.Collapsed;
-        CurrentsSection.Visibility = vrmVisible ? Visibility.Visible : Visibility.Collapsed;
+        VrmCurrentsSection.Visibility = vrmVisible ? Visibility.Visible : Visibility.Collapsed;
+        SocCurrentsSection.Visibility = vrmVisible ? Visibility.Visible : Visibility.Collapsed;
         VrmDetails.Visibility = vrmVisible ? Visibility.Visible : Visibility.Collapsed;
         BatteryStateSection.Visibility = batVisible ? Visibility.Visible : Visibility.Collapsed;
         BatteryDetails.Visibility = batVisible ? Visibility.Visible : Visibility.Collapsed;
         BatterySuggestionDetails.Visibility = batVisible ? Visibility.Visible : Visibility.Collapsed;
         PowerStatesSection.Visibility = pstVisible ? Visibility.Visible : Visibility.Collapsed;
-        CpuCommonDetails.Visibility = cpuMainVisible ? Visibility.Visible : Visibility.Collapsed;
+        RealPowersSection.Visibility = cpuMainVisible ? Visibility.Visible : Visibility.Collapsed;
+        CpuSensorDetails.Visibility = cpuVisible ? Visibility.Visible : Visibility.Collapsed;
         RamFrequencyDetails.Visibility = ramMainVisible ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -1693,95 +1660,102 @@ public sealed partial class ИнформацияPage
         {
             MainSensorsGrid.RowDefinitions.Clear();
             MainSensorsGrid.ColumnDefinitions.Clear();
+            MainSensorsGrid.Children.Clear();
 
             var gpuCounter = GetSystemInfo.GetGpuNames().Count;
 
-            var memoryCount = _cachedMemoryModules.Count;
+            var memoryCount = Math.Max(1, _cachedMemoryModules.Count);
 
-            if (memoryCount <= 0)
-            {
-                memoryCount = 1;
-            }
-
-            // Определяем количество элементов (coreCounter) в зависимости от выбранной секции
+            // Определяем количество элементов в зависимости от выбранной секции
             var coreCounter = _selectedGroup switch
             {
                 // Секция процессора или P-States
-                GroupCpu or GroupCpuPst => _isBristol 
-                    ? (_numberOfCores + 1) / 2 : // Делим ядра на Compute Units
-                    _numberOfCores > 2 || _isDali // Фикс количества ядер на Dali - там нет сенсоров для потоков
-                        ? _numberOfCores // Если ядер больше 2, используем количество ядер
+                GroupCpu or GroupCpuPst => _isBristol
+                    ? (_numberOfCores + 1) / 2
+                    : _numberOfCores > 2 || _isDali
+                        ? _numberOfCores
                         : CpuSectionComboBox.SelectedIndex == 0
-                            ? _numberOfLogicalProcessors // Если выбрано отображение частоты, используем логические процессоры
-                            : _numberOfCores, // Иначе используем количество ядер
+                            ? _numberOfLogicalProcessors
+                            : _numberOfCores,
+
                 // Секция GFX
-                GroupGpu => gpuCounter, // Используем количество видеокарт
+                GroupGpu => gpuCounter,
+
                 // Секция RAM
-                GroupRam => memoryCount, // Используем количество плат ОЗУ
-                // Секция 3
-                GroupVrm => 4, // Фиксированное значение для секции 3
+                GroupRam => memoryCount,
+
+                // Секция VRM
+                GroupVrm => 4,
+
                 // Другие секции
-                _ => 1 // По умолчанию 1 элемент
+                _ => 1
             };
 
-            // Определяем количество строк и столбцов для сетки
-            var rowCount = coreCounter / 2 > 4 ? 4 : coreCounter / 2;
-            if (coreCounter % 2 != 0 || coreCounter == 2)
+            // Определяем оптимальное количество строк и колонок
+            var (rowCount, columnCount) = coreCounter switch
             {
-                rowCount++; // Добавляем дополнительную строку, если количество элементов нечётное или равно 2
-            }
+                <= 0 => (0, 0),
+                <= 6 => (1, coreCounter),
+                7 or 8 => (2, 4),
+                <= 12 => (2, 6),
+                <= 16 => (2, 8),
+                _ => ((coreCounter + 7) / 8, 8)
+            };
 
-            // Добавляем строки и столбцы в сетку
+            // Создаём строки
             for (var i = 0; i < rowCount; i++)
             {
                 MainSensorsGrid.RowDefinitions.Add(new RowDefinition());
+            }
+
+            // Создаём столбцы
+            for (var i = 0; i < columnCount; i++)
+            {
                 MainSensorsGrid.ColumnDefinitions.Add(new ColumnDefinition());
             }
 
             // Заполняем сетку кнопками
-            for (var j = 0; j < MainSensorsGrid.RowDefinitions.Count; j++)
+            for (var i = 0; i < coreCounter; i++)
             {
-                for (var f = 0; f < MainSensorsGrid.ColumnDefinitions.Count; f++)
+                // Определяем текущий элемент в зависимости от секции
+                var currCore = _selectedGroup switch
                 {
-                    // Если элементы закончились, выходим из метода
-                    if (coreCounter <= 0)
-                    {
-                        return;
-                    }
-
-                    // Определяем текущее ядро (или элемент) в зависимости от секции
-                    var currCore = _selectedGroup switch
-                    {
-                        // Секция процессора или PStates
-                        GroupCpu or GroupCpuPst => _isBristol
-                        ? _numberOfCores / 2 - coreCounter // Индексируем CU
+                    // Секция процессора или P-States
+                    GroupCpu or GroupCpuPst => _isBristol
+                        ? _numberOfCores / 2 - coreCounter + i
                         : _numberOfCores > 2
-                            ? _numberOfCores - coreCounter // Если ядер больше 2, используем оставшиеся ядра
+                            ? _numberOfCores - coreCounter + i
                             : CpuSectionComboBox.SelectedIndex == 0
-                                ? _numberOfLogicalProcessors -
-                                  coreCounter // Если выбрано отображение частоты, используем логические процессоры
-                                : _numberOfCores - coreCounter, // Иначе используем оставшиеся ядра
-                        // Секция GFX
-                        GroupGpu => gpuCounter - coreCounter, // Используем оставшиеся видеокарты
-                        // Секция RAM
-                        GroupRam => memoryCount - coreCounter, // Используем оставшиеся платы ОЗУ
-                        // Секция 3
-                        GroupVrm => 4 - coreCounter, // Фиксированное значение для секции 3
-                        // Другие секции
-                        _ => 0 // По умолчанию 0
-                    };
+                                ? _numberOfLogicalProcessors - coreCounter + i
+                                : _numberOfCores - coreCounter + i,
 
-                    // Создаём кнопку для текущего элемента
-                    var elementButton = CreateElementButton(currCore, _selectedGroup, _numberOfCores);
+                    // Секция GFX
+                    GroupGpu => gpuCounter - coreCounter + i,
 
-                    // Добавляем кнопку в сетку
-                    Grid.SetRow(elementButton, j);
-                    Grid.SetColumn(elementButton, f);
-                    MainSensorsGrid.Children.Add(elementButton);
+                    // Секция RAM
+                    GroupRam => memoryCount - coreCounter + i,
 
-                    // Уменьшаем счётчик элементов
-                    coreCounter--;
-                }
+                    // Секция VRM
+                    GroupVrm => 4 - coreCounter + i,
+
+                    // Другие секции
+                    _ => 0
+                };
+
+                // Создаём кнопку
+                var elementButton = CreateElementButton(
+                    currCore,
+                    _selectedGroup,
+                    _numberOfCores);
+
+                // Вычисляем позицию элемента
+                var row = i / columnCount;
+                var column = i % columnCount;
+
+                Grid.SetRow(elementButton, row);
+                Grid.SetColumn(elementButton, column);
+
+                MainSensorsGrid.Children.Add(elementButton);
             }
         }
         catch (Exception e)
@@ -1805,51 +1779,37 @@ public sealed partial class ИнформацияPage
             {
                 new Button
                 {
+                    Height = 73,
                     Shadow = new ThemeShadow(),
-                    Translation = new Vector3(0, 0, 20),
+                    Translation = new Vector3(0, 0, 5),
                     HorizontalAlignment = HorizontalAlignment.Stretch,
                     HorizontalContentAlignment = HorizontalAlignment.Stretch,
                     VerticalAlignment = VerticalAlignment.Stretch,
-                    CornerRadius = DefaultCornerRadius,
+                    CornerRadius = new CornerRadius(18),
                     Content = new Grid
                     {
+                        Margin = new Thickness(0,-30,0,-30),
                         VerticalAlignment = VerticalAlignment.Stretch,
                         HorizontalAlignment = HorizontalAlignment.Stretch,
                         Children =
                         {
                             new TextBlock
                             {
-                                VerticalAlignment = VerticalAlignment.Center,
-                                HorizontalAlignment = HorizontalAlignment.Left,
-                                Text = currCore.ToString(),
-                                FontWeight = new FontWeight(200)
-                            },
-                            new TextBlock
-                            {
-                                Text = "0.00 Ghz",
-                                Name = $"FreqButtonText_{currCore}",
-                                VerticalAlignment = VerticalAlignment.Center,
+                                FontSize = 11,
+                                VerticalAlignment = VerticalAlignment.Top,
                                 HorizontalAlignment = HorizontalAlignment.Center,
-                                FontWeight = new FontWeight(800)
-                            },
-                            new TextBlock
-                            {
-                                FontSize = 13,
-                                Margin = new Thickness(3, -2, 0, 0),
-                                VerticalAlignment = VerticalAlignment.Center,
-                                HorizontalAlignment = HorizontalAlignment.Right,
                                 Text = selectedGroup switch
                                 {
                                     // Секция процессора или PStates
-                                    GroupCpu or GroupCpuPst => _isBristol 
+                                    GroupCpu or GroupCpuPst => (_isBristol 
                                         ? "InfoCPUCoreUnit".GetLocalized() 
                                         : currCore < numberOfCores 
                                             ? "InfoCPUCore".GetLocalized() // Ядро
-                                            : "InfoCPUThread".GetLocalized(), // Поток
+                                            : "InfoCPUThread".GetLocalized()) + " " + currCore, // Поток 
                                     // Секция GFX
-                                    GroupGpu => "InfoGPUName".GetLocalized(), // Используем "Видеокарта"
+                                    GroupGpu => "InfoGPUName".GetLocalized() + " " + currCore, // Используем "Видеокарта"
                                     // Секция RAM
-                                    GroupRam => "64", // По умолчанию 64 бита
+                                    GroupRam => "infoMSlot/Text".GetLocalized() + currCore,
                                     // Секция 3
                                     GroupVrm => currCore switch
                                     {
@@ -1859,7 +1819,38 @@ public sealed partial class ИнформацияPage
                                         _ => "SoC TDC"
                                     },
                                     // Другие секции
-                                    _ => "InfoBatteryName".GetLocalized() // По умолчанию "Батарея"
+                                    _ => "InfoBatteryName".GetLocalized() + " " + currCore // По умолчанию "Батарея"
+                                },
+                                FontWeight = new FontWeight(200)
+                            },
+                            new TextBlock
+                            {
+                                FontSize = 18,
+                                Text = "0.00",
+                                Name = $"FreqButtonText_{currCore}",
+                                VerticalAlignment = VerticalAlignment.Center,
+                                HorizontalAlignment = HorizontalAlignment.Center,
+                                FontWeight = new FontWeight(600)
+                            },
+                            new TextBlock
+                            {
+                                Name = $"FreqButtonSign_{currCore}",
+                                FontSize = 11,
+                                Margin = new Thickness(3, 2, 0, 0),
+                                VerticalAlignment = VerticalAlignment.Bottom,
+                                HorizontalAlignment = HorizontalAlignment.Center,
+                                Text = selectedGroup switch
+                                {
+                                    // Секция процессора или PStates
+                                    GroupCpu or GroupCpuPst => GhzFreq,
+                                    // Секция GFX
+                                    GroupGpu => string.Empty, // Используем "Видеокарта"
+                                    // Секция RAM
+                                    GroupRam => "64", // По умолчанию 64 бита
+                                    // Секция 3
+                                    GroupVrm => "A",
+                                    // Другие секции
+                                    _ => string.Empty // По умолчанию "Батарея"
                                 },
                                 FontWeight = new FontWeight(200)
                             }
@@ -1898,34 +1889,6 @@ public sealed partial class ИнформацияPage
             LogHelper.TraceIt_TraceError(ex);
         }
     }
-
-    /// <summary>
-    ///     Обработчик переключения режима RTSS
-    /// </summary>
-    private async void RtssButton_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            if (RtssButton.IsChecked == true)
-            {
-                RtssTeacherTip.IsOpen = true;
-                await Task.Delay(3000);
-                RtssTeacherTip.IsOpen = false;
-            }
-
-            _appSettings.RtssMetricsEnabled = RtssButton.IsChecked == true;
-        }
-        catch (Exception ex)
-        {
-            await LogHelper.TraceIt_TraceError(ex);
-        }
-    }
-
-    /// <summary>
-    ///     Обработчик переключения режима TrayMon
-    /// </summary>
-    private void NiIconsButton_Click(object sender, RoutedEventArgs e) =>
-        _appSettings.NiIconsEnabled = NiIconsButton.IsChecked == true;
 
     /// <summary>
     ///     Обработчик создания дебаг-репорта.
