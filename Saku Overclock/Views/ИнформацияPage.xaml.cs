@@ -764,6 +764,8 @@ public sealed partial class ИнформацияPage
             DiscreteGpuFrequency.Value = _sensorsInformation.NvidiaGpuFrequency;
             DiscreteGpuTemperature.Value = _sensorsInformation.NvidiaGpuTemperature;
             DiscreteGpuTemperature.Maximum = 96d;
+            DiscreteGpuVoltage.Value = _sensorsInformation.NvidiaGpuVoltage;
+            DiscreteGpuPower.Value = _sensorsInformation.NvidiaGpuPower;
             DiscreteGpuUsage.Value = _sensorsInformation.NvidiaGpuUsage;
             DiscreteGpuVramFrequency.Value = _sensorsInformation.NvidiaVramFrequency;
 

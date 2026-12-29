@@ -171,6 +171,8 @@ public class BackgroundDataReceiver(ILogger<BackgroundDataReceiver> logger) : IB
         _sensorsInformation.NvidiaGpuUsage = data.NvidiaGpuUsage;
         _sensorsInformation.NvidiaGpuFrequency = data.NvidiaGpuFrequency;
         _sensorsInformation.NvidiaGpuTemperature = data.NvidiaGpuTemperature;
+        _sensorsInformation.NvidiaGpuVoltage = data.NvidiaGpuVoltage;
+        _sensorsInformation.NvidiaGpuPower = data.NvidiaGpuPower;
 
         // Arrays
         for (var i = 0; i < 32; i++)
