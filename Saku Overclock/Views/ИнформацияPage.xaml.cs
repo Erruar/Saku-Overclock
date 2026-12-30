@@ -318,7 +318,7 @@ public sealed partial class ИнформацияPage
                         memoryTimings)
                     = GetSystemInfo.GetMemoryInformation(memoryConfig);
 
-                if (_isBristol) InfinityFabricSign.Text = "NB-CLK";
+                if (_isBristol) InfinityFabricBar.Header = "NB-CLK";
                 _ramName = ramName;
                 RamFrequency.Text = ramFrequency;
                 RamProducer.Text = producer;
@@ -330,6 +330,8 @@ public sealed partial class ИнформацияPage
                 Tras.Text = memoryTimings.Tras;
                 Trp.Text = memoryTimings.Trp;
                 Trc.Text = memoryTimings.Trc;
+                RamTimingsQuickRun.Text = $"{Tcl.Text}-{Trcdwr.Text}-{Trcdrd.Text}-".Replace('T',char.MinValue) +
+                                          $"{Trp.Text}-{Tras.Text}-{Trc.Text}".Replace('T',char.MinValue);
             }
         }
         catch (Exception ex)
@@ -616,20 +618,13 @@ public sealed partial class ИнформацияPage
                 $"{_sensorsInformation.VrmEdcValue:0.###}A\n{_sensorsInformation.CpuFastValue:0.###} {WattUnit}";
             SocEdcBar.Value = _sensorsInformation.SocEdcValue;
             SocEdcBar.Maximum = _sensorsInformation.SocEdcLimit;
-            SocVoltage.Text = $"{_sensorsInformation.SocVoltage:0.###}{VoltUnit}";
-            SetBarMaxValueHelper(SocVoltageBar, _sensorsInformation.SocVoltage);
+            SocVoltageBar.Value = _sensorsInformation.SocVoltage;
 
-            SocPower.Text = $"{_sensorsInformation.SocPower:0.###}{WattUnit}";
-            MemoryClock.Text = $"{_sensorsInformation.MemFrequency:0.###}{MhzFreqUnit}";
-            InfinityFabricClock.Text = $"{_sensorsInformation.FabricFrequency:0.###}{MhzFreqUnit}";
-            SetBarMaxValueHelper(SocPowerBar, _sensorsInformation.SocPower);
-            SetBarMaxValueHelper(MemoryFrequencyBar, _sensorsInformation.MemFrequency);
-            SetBarMaxValueHelper(InfinityFabricBar, _sensorsInformation.FabricFrequency);
-            if (_sensorsInformation.FabricFrequency == 0 && !InfinityFabricBar.ShowError)
-            {
-                InfinityFabricBar.ShowError = true;
-                InfinityFabricClock.Text = "";
-            }
+            SocPowerBar.Value = _sensorsInformation.SocPower;
+            MemoryFrequencyBar.Value = _sensorsInformation.MemFrequency;
+            InfinityFabricBar.Value = _sensorsInformation.FabricFrequency;
+            if (_sensorsInformation.FabricFrequency == 0 && !double.IsNaN(InfinityFabricBar.Value))
+                InfinityFabricBar.Value = double.NaN;
 
             // Инициализация переменных для накопления данных
             var totalFrequency = 0d;

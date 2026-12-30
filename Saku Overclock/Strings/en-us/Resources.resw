@@ -1874,17 +1874,32 @@ AND DO NOT TOUCH IT!</value>
   <data name="infoAPSTState.Text" xml:space="preserve">
     <value>State</value>
   </data>
-  <data name="infoARAMInfFabric.Text" xml:space="preserve">
+  <data name="infoARAMInfFabric.Header" xml:space="preserve">
     <value>Infinity Fabric</value>
   </data>
-  <data name="infoARAMMemCLK.Text" xml:space="preserve">
+  <data name="infoARAMInfFabric.Unit" xml:space="preserve">
+    <value>MHz</value>
+  </data>
+  <data name="infoARAMMemCLK.Header" xml:space="preserve">
     <value>MEM CLK</value>
   </data>
-  <data name="infoARAMSoCPower.Text" xml:space="preserve">
+  <data name="infoARAMMemCLK.Unit" xml:space="preserve">
+    <value>MHz</value>
+  </data>
+  <data name="infoARAMQuickTimings.Text" xml:space="preserve">
+    <value>Primary timings:</value>
+  </data>
+  <data name="infoARAMSoCPower.Header" xml:space="preserve">
     <value>SoC Power</value>
   </data>
-  <data name="infoARAMSoCVolt.Text" xml:space="preserve">
+  <data name="infoARAMSoCPower.Unit" xml:space="preserve">
+    <value>W</value>
+  </data>
+  <data name="infoARAMSoCVolt.Header" xml:space="preserve">
     <value>SoC Volt</value>
+  </data>
+  <data name="infoARAMSoCVolt.Unit" xml:space="preserve">
+    <value>V</value>
   </data>
   <data name="InfoARTSSShowText.Text" xml:space="preserve">
     <value>In-Game Overlay</value>

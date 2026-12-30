@@ -590,99 +590,6 @@
                                     <styles:PillProgressBar Grid.Row="0" Height="55" VerticalAlignment="Top" x:Name="AverageLimitPillBar" x:Uid="infoAAVGL" Header="Средняя мощность" />
                                     <styles:PillProgressBar Margin="0,9,0,0" Grid.Row="1" Height="55" VerticalAlignment="Top" x:Name="CpuTemperaturePillBar" x:Uid="infoACPUTEMPL" Header="Температура ЦП" />
                                 </Grid>
-                                
-                                <!-- Секция ОЗУ Основные -->
-                                <Grid Margin="6,0,1,0" Background="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                      Grid.Column="0" x:Name="RamFrequencyDetails" Visibility="Collapsed"
-                                      HorizontalAlignment="Stretch" Height="Auto" CornerRadius="10"
-                                      Shadow="{ThemeResource SharedShadow}" Translation="0,0,14">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-
-                                    <!-- Заголовок -->
-                                    <TextBlock Grid.Row="0" Margin="11,7,0,6" x:Uid="infoSpecifications"
-                                               Foreground="{ThemeResource TextFillColorSecondary}"
-                                               FontWeight="SemiBold">
-                                        Характеристики
-                                    </TextBlock>
-
-                                    <!-- Контент -->
-                                    <StackPanel Margin="0,12,12,8" Spacing="11" Grid.Row="1">
-                                        <Grid Height="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="130" />
-                                                <ColumnDefinition Width="*" MaxWidth="162" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       x:Uid="infoARAMMemCLK" VerticalAlignment="Center">
-                                                MEM CLK
-                                            </TextBlock>
-                                            <ProgressBar CornerRadius="8" Maximum="0.1" MinHeight="16"
-                                                         HorizontalAlignment="Stretch" Grid.Column="1"
-                                                         x:Name="MemoryFrequencyBar" />
-                                            <TextBlock Grid.Column="2" Margin="11,3,0,3"
-                                                       x:Name="MemoryClock" VerticalAlignment="Center" />
-                                        </Grid>
-
-                                        <Grid MinHeight="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="130" />
-                                                <ColumnDefinition Width="*" MaxWidth="162" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3" TextWrapping="Wrap"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       x:Uid="infoARAMInfFabric" x:Name="InfinityFabricSign" VerticalAlignment="Center">
-                                                Infinity Fabric
-                                            </TextBlock>
-                                            <ProgressBar CornerRadius="8" Maximum="0.1" MinHeight="16"
-                                                         HorizontalAlignment="Stretch" Grid.Column="1"
-                                                         x:Name="InfinityFabricBar" />
-                                            <TextBlock Grid.Column="2" Margin="11,3,0,3"
-                                                       x:Name="InfinityFabricClock" VerticalAlignment="Center" />
-                                        </Grid>
-
-                                        <Grid Height="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="130" />
-                                                <ColumnDefinition Width="*" MaxWidth="162" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       x:Uid="infoARAMSoCVolt" VerticalAlignment="Center">
-                                                SoC Voltage
-                                            </TextBlock>
-                                            <ProgressBar CornerRadius="8" Maximum="0.1" MinHeight="16"
-                                                         HorizontalAlignment="Stretch" Grid.Column="1"
-                                                         x:Name="SocVoltageBar" />
-                                            <TextBlock Grid.Column="2" Margin="11,3,0,3"
-                                                       x:Name="SocVoltage" VerticalAlignment="Center" />
-                                        </Grid>
-
-                                        <Grid Height="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="130" />
-                                                <ColumnDefinition Width="*" MaxWidth="162" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       x:Uid="infoARAMSoCPower" VerticalAlignment="Center">
-                                                SoC Power
-                                            </TextBlock>
-                                            <ProgressBar CornerRadius="8" Maximum="0.1" MinHeight="16"
-                                                         HorizontalAlignment="Stretch" Grid.Column="1"
-                                                         x:Name="SocPowerBar" />
-                                            <TextBlock Grid.Column="2" Margin="11,3,0,3"
-                                                       x:Name="SocPower" VerticalAlignment="Center" />
-                                        </Grid>
-                                    </StackPanel>
-                                </Grid>
 
                                 <!-- Секция Батарея -->
                                 <Grid Margin="6,0,1,0" Background="{ThemeResource ControlStrokeColorDefaultBrush}"
@@ -894,126 +801,206 @@
                                     </StackPanel>
                                 </Grid>
 
-                                <!-- Секция Тайминги -->
-                                <Grid Visibility="Collapsed" Margin="5,0,0,0"
-                                      Background="{ThemeResource ControlStrokeColorDefaultBrush}" Grid.Column="1"
+                                <!-- Секция Тайминги (слева) -->
+                                <Grid Visibility="Collapsed" Margin="0,0,2,0"
+                                      Grid.Column="0"
                                       x:Name="TimingsSection"
-                                      HorizontalAlignment="Stretch" Height="Auto" CornerRadius="10"
-                                      Shadow="{ThemeResource SharedShadow}" Translation="0,0,14">
+                                      HorizontalAlignment="Stretch" Height="Auto">
                                     <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="*" />
                                     </Grid.RowDefinitions>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition />
-                                        <ColumnDefinition />
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.ChildrenTransitions>
-                                        <TransitionCollection>
-                                            <RepositionThemeTransition />
-                                        </TransitionCollection>
-                                    </Grid.ChildrenTransitions>
+                                   
+                                    <Grid Grid.Row="0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition />
+                                            <ColumnDefinition />
+                                        </Grid.ColumnDefinitions>
+                                        <styles:PillValueButton Grid.Column="0" Margin="0,0,3,0" x:Name="MemoryFrequencyBar" x:Uid="infoARAMMemCLK"/>
+                                        <styles:PillValueButton Grid.Column="1" Margin="3,0,0,0" x:Name="InfinityFabricBar" x:Uid="infoARAMInfFabric"/>
+                                    </Grid>
+                                   
+                                    <!-- Заголовок -->
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Margin="11,7,0,6" x:Uid="infoTimings"
+                                               FontWeight="SemiBold" IsTextSelectionEnabled="True">
+                                        Тайминги
+                                    </TextBlock>
+                                    
+                                    <Grid Grid.Row="2" HorizontalAlignment="Stretch"
+                                          Background="{ThemeResource ControlStrokeColorDefaultBrush}" Height="Auto"
+                                          CornerRadius="32" Padding="20,3,20,5" Shadow="{ThemeResource SharedShadow}" Translation="0,0,7">
+                                        <Grid.Resources>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="IsTextSelectionEnabled" Value="True"/>
+                                            </Style>
+                                        </Grid.Resources>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition />
+                                            <ColumnDefinition Width="32"/>
+                                            <ColumnDefinition />
+                                        </Grid.ColumnDefinitions>
+                                         <!-- Контент -->
+                                         <StackPanel Grid.Column="0" Margin="0,12,12,8" Spacing="11">
+                                             <Grid>
+                                                 <Grid.RowDefinitions>
+                                                     <RowDefinition/>
+                                                     <RowDefinition/>
+                                                 </Grid.RowDefinitions>
+                                                 <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                            Foreground="{ThemeResource TextFillColorSecondary}"
+                                                            VerticalAlignment="Center" Text="tCL"/>
+                                                 <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                            x:Name="Tcl" VerticalAlignment="Center" />
+                                             </Grid>
+
+                                             <Grid>
+                                                 <Grid.RowDefinitions>
+                                                     <RowDefinition/>
+                                                     <RowDefinition/>
+                                                 </Grid.RowDefinitions>
+                                                 <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                            Foreground="{ThemeResource TextFillColorSecondary}"
+                                                            VerticalAlignment="Center" Text="tRCDWR"/>
+                                                 <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                            x:Name="Trcdwr" VerticalAlignment="Center" />
+                                             </Grid>
+
+                                             <Grid>
+                                                 <Grid.RowDefinitions>
+                                                     <RowDefinition/>
+                                                     <RowDefinition/>
+                                                 </Grid.RowDefinitions>
+                                                 <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                            Foreground="{ThemeResource TextFillColorSecondary}"
+                                                            VerticalAlignment="Center" Text="tRCDRD"/>
+                                                 <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                            x:Name="Trcdrd" VerticalAlignment="Center" />
+                                             </Grid>
+
+                                             <Grid>
+                                                 <Grid.RowDefinitions>
+                                                     <RowDefinition/>
+                                                     <RowDefinition/>
+                                                 </Grid.RowDefinitions>
+                                                 <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                            Foreground="{ThemeResource TextFillColorSecondary}"
+                                                            VerticalAlignment="Center" Text="tRP"/>
+                                                 <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                            x:Name="Trp" VerticalAlignment="Center" />
+                                             </Grid>
+                                         </StackPanel>
+                                         <StackPanel Grid.Column="2" Margin="0,12,12,8" Spacing="11">
+                                             <Grid>
+                                                 <Grid.RowDefinitions>
+                                                     <RowDefinition/>
+                                                     <RowDefinition/>
+                                                 </Grid.RowDefinitions>
+                                                 <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                            Foreground="{ThemeResource TextFillColorSecondary}"
+                                                            VerticalAlignment="Center" Text="tRAS"/>
+                                                 <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                            x:Name="Tras" VerticalAlignment="Center" />
+                                             </Grid>
+
+                                             <Grid>
+                                                 <Grid.RowDefinitions>
+                                                     <RowDefinition/>
+                                                     <RowDefinition/>
+                                                 </Grid.RowDefinitions>
+                                                 <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                            Foreground="{ThemeResource TextFillColorSecondary}"
+                                                            VerticalAlignment="Center" Text="tRC"/>
+                                                 <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                            x:Name="Trc" VerticalAlignment="Center" />
+                                             </Grid>
+                                         </StackPanel>
+                                    </Grid>
+                                </Grid>
+                                
+                                <!-- Секция ОЗУ Основные (справа) -->
+                                <Grid Margin="4,0,-1,0"
+                                      Grid.Column="1" x:Name="RamFrequencyDetails" Visibility="Collapsed"
+                                      HorizontalAlignment="Stretch" Height="Auto">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <Grid Grid.Row="0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <styles:PillValueButton Grid.Column="0" x:Name="SocVoltageBar" Margin="0,0,3,0" x:Uid="infoARAMSoCVolt"/>
+                                        <styles:PillValueButton Grid.Column="1" x:Name="SocPowerBar" Margin="3,0,0,0" x:Uid="infoARAMSoCPower"/>
+                                    </Grid>
 
                                     <!-- Заголовок -->
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Margin="11,7,0,6" x:Uid="infoTimings"
-                                               Foreground="{ThemeResource TextFillColorSecondary}"
-                                               FontWeight="SemiBold">
-                                        Тайминги
+                                    <TextBlock Grid.Row="1" Margin="11,7,0,6" x:Uid="infoSpecifications"
+                                               FontWeight="SemiBold" IsTextSelectionEnabled="True">
+                                        Характеристики
                                     </TextBlock>
 
                                     <!-- Контент -->
-                                    <StackPanel Grid.Column="0" Margin="0,12,12,8" Spacing="11" Grid.Row="1">
-                                        <Grid Height="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="2*" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       VerticalAlignment="Center">
-                                                <Run x:Uid="infoTiming" />
-                                                <Run Text="tCL" />
-                                            </TextBlock>
-                                            <TextBlock Grid.Column="1" Margin="11,3,0,3"
-                                                       x:Name="Tcl" VerticalAlignment="Center" />
-                                        </Grid>
+                                    <Grid Grid.Row="2" HorizontalAlignment="Stretch"
+                                          Background="{ThemeResource ControlStrokeColorDefaultBrush}" Height="Auto"
+                                          CornerRadius="32" Padding="20,3,20,5" Shadow="{ThemeResource SharedShadow}" Translation="0,0,7">
+                                        <Grid.Resources>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="IsTextSelectionEnabled" Value="True"/>
+                                            </Style>
+                                        </Grid.Resources>
+                                        <StackPanel Grid.Column="0" Margin="0,12,12,8" Spacing="11">
+                                             <Grid>
+                                                 <Grid.RowDefinitions>
+                                                     <RowDefinition/>
+                                                     <RowDefinition/>
+                                                 </Grid.RowDefinitions>
+                                                 <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                            Foreground="{ThemeResource TextFillColorSecondary}"
+                                                            VerticalAlignment="Center" x:Uid="infoAFREQCPU" Text="Frequency"/>
+                                                 <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                            x:Name="RamFrequency" VerticalAlignment="Center" />
+                                             </Grid>
 
-                                        <Grid Height="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="2*" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       VerticalAlignment="Center">
-                                                <Run x:Uid="infoTiming" />
-                                                <Run Text="tRCDWR" />
-                                            </TextBlock>
-                                            <TextBlock Grid.Column="1" Margin="11,3,0,3"
-                                                       x:Name="Trcdwr" VerticalAlignment="Center" />
-                                        </Grid>
+                                             <Grid>
+                                                 <Grid.RowDefinitions>
+                                                     <RowDefinition/>
+                                                     <RowDefinition/>
+                                                 </Grid.RowDefinitions>
+                                                 <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                            Foreground="{ThemeResource TextFillColorSecondary}"
+                                                            VerticalAlignment="Center" x:Uid="infoMModule" Text="Modules"/>
+                                                 <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                            x:Name="RamSlots" VerticalAlignment="Center" />
+                                             </Grid>
 
-                                        <Grid Height="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="2*" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       VerticalAlignment="Center">
-                                                <Run x:Uid="infoTiming" />
-                                                <Run Text="tRCDRD" />
-                                            </TextBlock>
-                                            <TextBlock Grid.Column="1" Margin="11,3,0,3"
-                                                       x:Name="Trcdrd" VerticalAlignment="Center" />
-                                        </Grid>
+                                             <Grid>
+                                                 <Grid.RowDefinitions>
+                                                     <RowDefinition/>
+                                                     <RowDefinition/>
+                                                 </Grid.RowDefinitions>
+                                                 <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                            Foreground="{ThemeResource TextFillColorSecondary}"
+                                                            VerticalAlignment="Center" x:Uid="infoMProd" Text="Producer"/>
+                                                 <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                            x:Name="RamProducer" VerticalAlignment="Center" />
+                                             </Grid>
 
-                                        <Grid Height="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="2*" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       VerticalAlignment="Center">
-                                                <Run x:Uid="infoTiming" />
-                                                <Run Text="tRP" />
-                                            </TextBlock>
-                                            <TextBlock Grid.Column="1" Margin="11,3,0,3"
-                                                       x:Name="Trp" VerticalAlignment="Center" />
-                                        </Grid>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" Margin="0,12,12,8" Spacing="11" Grid.Row="1">
-                                        <Grid Height="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="2*" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       VerticalAlignment="Center">
-                                                <Run x:Uid="infoTiming" />
-                                                <Run Text="tRAS" />
-                                            </TextBlock>
-                                            <TextBlock Grid.Column="1" Margin="11,3,0,3"
-                                                       x:Name="Tras" VerticalAlignment="Center" />
-                                        </Grid>
-
-                                        <Grid Height="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="2*" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       VerticalAlignment="Center">
-                                                <Run x:Uid="infoTiming" />
-                                                <Run Text="tRC" />
-                                            </TextBlock>
-                                            <TextBlock Grid.Column="1" Margin="11,3,0,3"
-                                                       x:Name="Trc" VerticalAlignment="Center" />
-                                        </Grid>
-                                    </StackPanel>
+                                             <Grid>
+                                                 <Grid.RowDefinitions>
+                                                     <RowDefinition/>
+                                                     <RowDefinition/>
+                                                 </Grid.RowDefinitions>
+                                                 <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                            Foreground="{ThemeResource TextFillColorSecondary}"
+                                                            VerticalAlignment="Center" x:Uid="infoMModel" Text="Model"/>
+                                                 <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                            x:Name="RamModel" VerticalAlignment="Center" />
+                                             </Grid>
+                                         </StackPanel>
+                                    </Grid>
                                 </Grid>
 
                                 <!-- Секция Состояние батареи -->
@@ -1697,95 +1684,31 @@
                                 </Grid>
                             </Grid>
 
-                            <!-- Секция Характеристики ОЗУ -->
-                            <Grid Margin="6,8,1,23" x:Name="RamDetails" Visibility="Collapsed">
-                                <!-- Секция Характеристики -->
-                                <Grid HorizontalAlignment="Stretch"
-                                      Background="{ThemeResource ControlStrokeColorDefaultBrush}" Height="Auto"
-                                      CornerRadius="10" Shadow="{ThemeResource SharedShadow}" Translation="0,0,14">
+                            <!-- Секция Быстрые тайминги ОЗУ -->
+                            <Grid Margin="6,8,1,0" x:Name="RamDetails" Visibility="Collapsed">
+                                <Grid Grid.Column="0"
+                                      HorizontalAlignment="Stretch"
+                                      Margin="12,0,12,12">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition />
-                                        <ColumnDefinition />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-
-                                    <!-- Заголовок -->
-                                    <TextBlock Grid.Row="0" Margin="11,7,0,6"
-                                               Foreground="{ThemeResource TextFillColorSecondary}"
-                                               x:Uid="infoAdvancedSpecifications"
-                                               FontWeight="SemiBold">
-                                        Дополнительно
+                                    <FontIcon Grid.Column="0"
+                                              Glyph="&#xE946;" Foreground="{ThemeResource TextFillColorSecondary}"
+                                              VerticalAlignment="Center"
+                                              Margin="-3,-1,0,0">
+                                        <FontIcon.RenderTransform>
+                                            <ScaleTransform ScaleX="0.5" ScaleY="0.5" CenterX="16" CenterY="16" />
+                                        </FontIcon.RenderTransform>
+                                    </FontIcon>
+                                    <TextBlock Grid.Column="1"
+                                               TextWrapping="Wrap"
+                                               Margin="5,3,0,-3" FontSize="12" IsTextSelectionEnabled="True"
+                                               Foreground="{ThemeResource TextFillColorSecondary}">
+                                        <Run x:Uid="infoARAMQuickTimings"/>
+                                        <Run x:Name="RamTimingsQuickRun"/>
                                     </TextBlock>
-
-                                    <!-- Контент -->
-                                    <StackPanel Margin="0,12,12,8" Padding="0,0,0,4" Spacing="11" Grid.Row="1"
-                                                Grid.Column="0">
-                                        <!-- Modules -->
-                                        <Grid MinHeight="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="120" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       x:Uid="infoMModule" VerticalAlignment="Center">
-                                                Modules
-                                            </TextBlock>
-                                            <TextBlock Grid.Column="1" Margin="11,3,0,3"
-                                                       x:Name="RamSlots" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                        </Grid>
-
-                                        <!-- Producer -->
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="120" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       x:Uid="infoMProd" VerticalAlignment="Center">
-                                                Producer
-                                            </TextBlock>
-                                            <TextBlock Grid.Column="1" Margin="11,3,0,3"
-                                                       x:Name="RamProducer" VerticalAlignment="Center" />
-                                        </Grid>
-                                    </StackPanel>
-                                    <StackPanel VerticalAlignment="Top" Margin="2,12,12,8" Padding="0,0,0,4"
-                                                Spacing="11" Grid.Column="1" Grid.Row="1">
-                                        <!-- Modules -->
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="120" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       x:Uid="infoAFREQCPU" VerticalAlignment="Center">
-                                                Frequency
-                                            </TextBlock>
-                                            <TextBlock Grid.Column="1" Margin="11,3,0,3"
-                                                       x:Name="RamFrequency" VerticalAlignment="Center" />
-                                        </Grid>
-                                        <!-- Model -->
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="120" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       x:Uid="infoMModel" VerticalAlignment="Center">
-                                                Model
-                                            </TextBlock>
-                                            <TextBlock Grid.Column="1" Margin="11,3,0,3"
-                                                       x:Name="RamModel" VerticalAlignment="Center" />
-                                        </Grid>
-                                    </StackPanel>
                                 </Grid>
-
                             </Grid>
 
                             <!-- Секция Советы батареи -->

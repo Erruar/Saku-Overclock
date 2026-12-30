@@ -1914,17 +1914,32 @@ Overclock будут проигнорированы,
   <data name="infoAPSTState.Text" xml:space="preserve">
     <value>Состояние</value>
   </data>
-  <data name="infoARAMInfFabric.Text" xml:space="preserve">
-    <value>Частота Infinity Fabric</value>
+  <data name="infoARAMInfFabric.Header" xml:space="preserve">
+    <value>Infinity Fabric</value>
   </data>
-  <data name="infoARAMMemCLK.Text" xml:space="preserve">
+  <data name="infoARAMInfFabric.Unit" xml:space="preserve">
+    <value>МГц</value>
+  </data>
+  <data name="infoARAMMemCLK.Header" xml:space="preserve">
     <value>Частота ОЗУ</value>
   </data>
-  <data name="infoARAMSoCPower.Text" xml:space="preserve">
+  <data name="infoARAMQuickTimings.Text" xml:space="preserve">
+    <value>Основные тайминги:</value>
+  </data>
+  <data name="infoARAMMemCLK.Unit" xml:space="preserve">
+    <value>МГц</value>
+  </data>
+  <data name="infoARAMSoCPower.Header" xml:space="preserve">
     <value>Мощность SoC</value>
   </data>
-  <data name="infoARAMSoCVolt.Text" xml:space="preserve">
+  <data name="infoARAMSoCPower.Unit" xml:space="preserve">
+    <value> Вт</value>
+  </data>
+  <data name="infoARAMSoCVolt.Header" xml:space="preserve">
     <value>Напряжение SoC</value>
+  </data>
+  <data name="infoARAMSoCVolt.Unit" xml:space="preserve">
+    <value>В</value>
   </data>
   <data name="InfoARTSSShowText.Text" xml:space="preserve">
     <value>Оверлей в игре</value>

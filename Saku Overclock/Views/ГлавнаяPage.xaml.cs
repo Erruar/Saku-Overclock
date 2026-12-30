@@ -354,7 +354,7 @@ public sealed partial class ГлавнаяPage
         {
             if (info.IsNvidiaGpuAvailable)
             {
-                IndicatorsBatteryPercent.Text = info.NvidiaGpuUsage.ToString(CultureInfo.InvariantCulture);
+                IndicatorsBatteryPercent.Text = $"{info.NvidiaGpuUsage:#0.#}";
                 if (BatteryText.Text != _graphics)
                 {
                     BatteryText.Text = _graphics;
