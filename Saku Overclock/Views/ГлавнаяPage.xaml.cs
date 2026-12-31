@@ -872,9 +872,9 @@ public sealed partial class ГлавнаяPage
                 else
                 {
                     MainAdditionalInfoDesc.Text = "Main_BatteryInfo".GetLocalized();
-                    MainAdditionalInfo1Desc.Text = "infoABATWear/Text".GetLocalized() + ":";
-                    MainAdditionalInfo2Desc.Text = "infoABATCycles/Text".GetLocalized() + ":";
-                    MainAdditionalInfo3Desc.Text = "infoABATRemainTime/Text".GetLocalized() + ":";
+                    MainAdditionalInfo1Desc.Text = "infoABATWear/Header".GetLocalized() + ":";
+                    MainAdditionalInfo2Desc.Text = "infoABATCycles/Header".GetLocalized() + ":";
+                    MainAdditionalInfo3Desc.Text = "infoABATRemainTime/Header".GetLocalized() + ":";
                 }
                 MainTeach.Target = BatteryPlacer;
                 break;

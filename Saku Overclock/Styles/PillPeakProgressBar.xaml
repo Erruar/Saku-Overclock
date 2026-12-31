@@ -17,6 +17,9 @@
         <!-- Отступ текстового блока справа. -->
         <Thickness x:Key="PillPeakProgressBarContentMargin">0,12,25,10</Thickness>
 
+        <!-- Дополнительный интервал перед единицей измерения в режиме абсолютного значения. -->
+        <Thickness x:Key="PillPeakProgressBarValueUnitMargin">5,-1,0,1</Thickness>
+
         <!-- Размеры шрифтов. -->
         <x:Double x:Key="PillPeakProgressBarHeaderFontSize">11</x:Double>
         <x:Double x:Key="PillPeakProgressBarValueFontSize">22</x:Double>

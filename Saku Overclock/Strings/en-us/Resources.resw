@@ -1850,23 +1850,29 @@ AND DO NOT TOUCH IT!</value>
   <data name="infoAAPUTemp.Header" xml:space="preserve">
     <value>GPU Temperature</value>
   </data>
-  <data name="infoABATChargeRate.Text" xml:space="preserve">
-    <value>Current charge rate</value>
+  <data name="infoABATChargeRate.Header" xml:space="preserve">
+    <value>Charge rate</value>
   </data>
-  <data name="infoABATCycles.Text" xml:space="preserve">
+  <data name="infoABATChargeRate.Unit" xml:space="preserve">
+    <value>W</value>
+  </data>
+  <data name="infoABATChargeRate.ValueUnit" xml:space="preserve">
+    <value>W</value>
+  </data>
+  <data name="infoABATCycles.Header" xml:space="preserve">
     <value>Cycle count</value>
   </data>
-  <data name="infoABATFullCapacity.Text" xml:space="preserve">
+  <data name="infoABATFullCapacity.Header" xml:space="preserve">
     <value>Full Capacity</value>
   </data>
-  <data name="infoABATRemainTime.Text" xml:space="preserve">
+  <data name="infoABATRemainTime.Header" xml:space="preserve">
     <value>Remaining time</value>
   </data>
   <data name="infoABATState.Text" xml:space="preserve">
     <value>State</value>
   </data>
-  <data name="infoABATWear.Text" xml:space="preserve">
-    <value>Wear level</value>
+  <data name="infoABATWear.Header" xml:space="preserve">
+    <value>Wear</value>
   </data>
   <data name="infoADGPUTemp.Text" xml:space="preserve">
     <value>dGPU Temperature</value>
@@ -1925,7 +1931,7 @@ without minimizing the game.
 Requires Rivatuner Statistics Server 
 to be installed and running</value>
   </data>
-  <data name="InfoBattery.Text" xml:space="preserve">
+  <data name="InfoBattery.Header" xml:space="preserve">
     <value>Charge level</value>
   </data>
   <data name="InfoBatterySuggestion.Text" xml:space="preserve">

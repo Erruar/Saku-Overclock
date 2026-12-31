@@ -1890,23 +1890,29 @@ Overclock будут проигнорированы,
   <data name="infoAAPUTemp.Header" xml:space="preserve">
     <value>Температура ГП</value>
   </data>
-  <data name="infoABATChargeRate.Text" xml:space="preserve">
-    <value>Мощность зарядки</value>
+  <data name="infoABATChargeRate.Header" xml:space="preserve">
+    <value>Скорость зарядки</value>
   </data>
-  <data name="infoABATCycles.Text" xml:space="preserve">
-    <value>Количество циклов</value>
+  <data name="infoABATChargeRate.Unit" xml:space="preserve">
+    <value>Вт</value>
   </data>
-  <data name="infoABATFullCapacity.Text" xml:space="preserve">
+  <data name="infoABATChargeRate.ValueUnit" xml:space="preserve">
+    <value>Вт</value>
+  </data>
+  <data name="infoABATCycles.Header" xml:space="preserve">
+    <value>Циклы зарядки</value>
+  </data>
+  <data name="infoABATFullCapacity.Header" xml:space="preserve">
     <value>Полная ёмкость</value>
   </data>
-  <data name="infoABATRemainTime.Text" xml:space="preserve">
+  <data name="infoABATRemainTime.Header" xml:space="preserve">
     <value>Оставшееся время</value>
   </data>
   <data name="infoABATState.Text" xml:space="preserve">
     <value>Состояние</value>
   </data>
-  <data name="infoABATWear.Text" xml:space="preserve">
-    <value>Степень износа</value>
+  <data name="infoABATWear.Header" xml:space="preserve">
+    <value>Износ</value>
   </data>
   <data name="infoADGPUTemp.Text" xml:space="preserve">
     <value>Температура dGPU</value>
@@ -1965,8 +1971,8 @@ Overclock будут проигнорированы,
 работы требуется установленный и 
 запущенный Rivatuner Statistics Server</value>
   </data>
-  <data name="InfoBattery.Text" xml:space="preserve">
-    <value>Уровень заряда</value>
+  <data name="InfoBattery.Header" xml:space="preserve">
+    <value>Заряд</value>
   </data>
   <data name="InfoBatterySuggestion.Text" xml:space="preserve">
     <value>Совет</value>

@@ -568,6 +568,7 @@
                                     <ColumnDefinition />
                                 </Grid.ColumnDefinitions>
 
+                                <!-- Секция ЦП -->
                                 <!-- Секция Реальная мощность и STAPM (слева) -->
                                 <Grid Margin="0,0,3,0" Grid.Column="0" x:Name="RealPowersSection"
                                       HorizontalAlignment="Stretch">
@@ -591,81 +592,7 @@
                                     <styles:PillProgressBar Margin="0,9,0,0" Grid.Row="1" Height="55" VerticalAlignment="Top" x:Name="CpuTemperaturePillBar" x:Uid="infoACPUTEMPL" Header="Температура ЦП" />
                                 </Grid>
 
-                                <!-- Секция Батарея -->
-                                <Grid Margin="6,0,1,0" Background="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                      Grid.Column="0" x:Name="BatteryDetails" Visibility="Collapsed"
-                                      HorizontalAlignment="Stretch" Height="Auto" CornerRadius="10"
-                                      Shadow="{ThemeResource SharedShadow}" Translation="0,0,14">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-
-                                    <!-- Заголовок -->
-                                    <TextBlock Grid.Row="0" Margin="11,7,0,6" x:Uid="Main_Battery"
-                                               Foreground="{ThemeResource TextFillColorSecondary}"
-                                               FontWeight="SemiBold">
-                                        Батарея
-                                    </TextBlock>
-
-                                    <!-- Контент -->
-                                    <StackPanel Margin="0,12,12,8" Spacing="11" Grid.Row="1">
-                                        <Grid Height="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="130" />
-                                                <ColumnDefinition Width="*" MaxWidth="162" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       x:Uid="InfoBattery" VerticalAlignment="Center">
-                                                Battery percent
-                                            </TextBlock>
-                                            <ProgressBar CornerRadius="8" Maximum="100" MinHeight="16"
-                                                         HorizontalAlignment="Stretch" Grid.Column="1"
-                                                         x:Name="BatteryPercentBar" />
-                                            <TextBlock Grid.Column="2" Margin="11,3,0,3"
-                                                       x:Name="BatteryPercent" VerticalAlignment="Center" />
-                                        </Grid>
-
-                                        <Grid MinHeight="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="130" />
-                                                <ColumnDefinition Width="*" MaxWidth="162" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3" TextWrapping="Wrap"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       x:Uid="infoABATChargeRate" VerticalAlignment="Center">
-                                                Charge Rate
-                                            </TextBlock>
-                                            <ProgressBar CornerRadius="8" Maximum="1" MinHeight="16"
-                                                         HorizontalAlignment="Stretch" Grid.Column="1"
-                                                         x:Name="BatteryChargeRateBar" />
-                                            <TextBlock Grid.Column="2" Margin="11,3,0,3"
-                                                       x:Name="BatteryChargeRate" VerticalAlignment="Center" />
-                                        </Grid>
-
-                                        <Grid Height="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="130" />
-                                                <ColumnDefinition Width="*" MaxWidth="162" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       x:Uid="infoABATWear" VerticalAlignment="Center">
-                                                Wear level
-                                            </TextBlock>
-                                            <ProgressBar CornerRadius="8" Maximum="100" MinHeight="16"
-                                                         HorizontalAlignment="Stretch" Grid.Column="1"
-                                                         x:Name="BatteryHealthBar" />
-                                            <TextBlock Grid.Column="2" Margin="11,3,0,3"
-                                                       x:Name="BatteryHealth" VerticalAlignment="Center" />
-                                        </Grid>
-                                    </StackPanel>
-                                </Grid>
-
+                                <!-- Секция VRM -->
                                 <!-- Секция Токи VRM (слева) -->
                                 <Grid Margin="0,-5,3,0" Visibility="Collapsed"
                                       Grid.Column="0" x:Name="VrmCurrentsSection"
@@ -699,6 +626,7 @@
                                     <styles:PillPeakProgressBar Margin="0,9,0,0" Grid.Row="2" Height="55" VerticalAlignment="Top" x:Name="SocTdcBar" x:Uid="infoASOCTDCC" Unit="A" Header="SoC TDC" />
                                 </Grid>
 
+                                <!-- Секция ОЗУ -->
                                 <!-- Секция Тайминги (слева) -->
                                 <Grid Visibility="Collapsed" Margin="0,0,2,0"
                                       Grid.Column="0"
@@ -900,75 +828,48 @@
                                          </StackPanel>
                                     </Grid>
                                 </Grid>
-
-                                <!-- Секция Состояние батареи -->
-                                <Grid Visibility="Collapsed" Margin="5,0,0,0"
-                                      Background="{ThemeResource ControlStrokeColorDefaultBrush}" Grid.Column="1"
-                                      x:Name="BatteryStateSection"
-                                      HorizontalAlignment="Stretch" Height="Auto" CornerRadius="10"
-                                      Shadow="{ThemeResource SharedShadow}" Translation="0,0,14">
+                                
+                                <!-- Секция Батарея -->
+                                <!-- Секция Батарея (слева) -->
+                                <Grid Margin="0,0,3,0"
+                                      Grid.Column="0" x:Name="BatteryDetails" Visibility="Collapsed"
+                                      HorizontalAlignment="Stretch" Height="Auto">
                                     <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
-                                    <Grid.ChildrenTransitions>
-                                        <TransitionCollection>
-                                            <RepositionThemeTransition />
-                                        </TransitionCollection>
-                                    </Grid.ChildrenTransitions>
-
-                                    <!-- Заголовок -->
-                                    <TextBlock Grid.Row="0" Margin="11,7,0,6" x:Uid="Info_BatteryState"
-                                               Foreground="{ThemeResource TextFillColorSecondary}"
-                                               FontWeight="SemiBold">
-                                        Состояние батареи
-                                    </TextBlock>
-
-                                    <!-- Контент -->
-                                    <StackPanel Margin="0,12,12,8" Spacing="11" Grid.Row="1">
-                                        <Grid MinHeight="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="6*" />
-                                                <ColumnDefinition Width="7*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3" TextWrapping="Wrap"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       x:Uid="infoABATRemainTime" VerticalAlignment="Center">
-                                                Remaining time
-                                            </TextBlock>
-                                            <TextBlock Grid.Column="1" Margin="11,3,0,3"
-                                                       x:Name="BatteryTime" VerticalAlignment="Center" />
-                                        </Grid>
-
-                                        <Grid MinHeight="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="6*" />
-                                                <ColumnDefinition Width="7*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,13,0,3" TextWrapping="Wrap"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       x:Uid="infoABATCycles" VerticalAlignment="Center">
-                                                Cycles
-                                            </TextBlock>
-                                            <TextBlock Grid.Column="1" Margin="11,13,0,3"
-                                                       x:Name="BatteryCycles" VerticalAlignment="Center" />
-                                        </Grid>
-
-                                        <Grid Height="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="6*" />
-                                                <ColumnDefinition Width="7*" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,17,0,0" x:Uid="infoABATFullCapacity"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       VerticalAlignment="Center" Text="Full Capacity" />
-                                            <TextBlock Grid.Column="1" Margin="11,17,0,0"
-                                                       x:Name="BatteryCapacity" VerticalAlignment="Center" />
-                                        </Grid>
-                                    </StackPanel>
+                                    <styles:PillProgressBar Grid.Row="0" x:Name="BatteryPercentBar" Unit="%" x:Uid="InfoBattery"/>
+                                    <Grid Grid.Row="1" Margin="0,8,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <styles:PillValueButton x:Name="BatteryTime" x:Uid="infoABATRemainTime" IsSignOnly="True" Grid.Column="0" Margin="0,0,3,0" />
+                                        <styles:PillValueButton x:Name="BatteryHealthBar" x:Uid="infoABATWear" IsSignOnly="True" Grid.Column="1" Margin="3,0,0,0" />
+                                    </Grid>
+                                </Grid>
+                                
+                                <!-- Секция Состояние батареи (справа) -->
+                                <Grid Visibility="Collapsed" Margin="3,0,0,0"
+                                      Grid.Column="1"
+                                      x:Name="BatteryStateSection"
+                                      HorizontalAlignment="Stretch" Height="Auto">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <styles:PillPeakProgressBar Grid.Row="0" x:Name="BatteryChargeRateBar" ShowPercentage="False" ShowMaximum="False" x:Uid="infoABATChargeRate"/>
+                                    <Grid Grid.Row="1" Margin="0,8,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <styles:PillValueButton x:Name="BatteryCycles" x:Uid="infoABATCycles" IsSignOnly="True" Grid.Column="0" Margin="0,0,3,0" />
+                                        <styles:PillValueButton x:Name="BatteryCapacity" x:Uid="infoABATFullCapacity" IsSignOnly="True" Grid.Column="1" Margin="3,0,0,0" />
+                                    </Grid>
                                 </Grid>
                             </Grid>
-                            
+                            <!-- Секция ЦП -->
                             <!-- Секция Дополнительные сенсоры процессора (таблетки) -->
                             <Grid Margin="-3,13,-3,0" x:Name="CpuSensorDetails">
                                 <Grid.ColumnDefinitions>
@@ -984,61 +885,7 @@
                                 <styles:PillValueButton Margin="3,0,3,0" Grid.Column="2" x:Name="CpuVoltage" x:Uid="infoAVOLTCPUPill"/>
                                 <styles:PillValueButton Margin="3,0,3,0" Grid.Column="3" x:Name="VrmEdcCurrent1" Unit="A" x:Uid="infoAVRMEDCCPill"/>
                             </Grid>
-
-                            <!-- Секция Дополнительно VRM -->
-                            <Grid Margin="0,5,1,23" x:Name="VrmDetails" Visibility="Collapsed">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="*"/>
-                                </Grid.RowDefinitions>
-                                <!-- Заголовок -->
-                                <TextBlock Grid.Row="0" Margin="11,7,0,6"
-                                           x:Uid="infoVrmPowersSpecifications" IsTextSelectionEnabled="True"
-                                           FontWeight="SemiBold">
-                                    Мощность и время буста
-                                </TextBlock>
-                                <!-- Время буста -->
-                                <Grid Grid.Row="1" HorizontalAlignment="Stretch">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition />
-                                        <ColumnDefinition />
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="*" />
-                                        <RowDefinition Height="*" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>  
-                                    <styles:PillProgressBar Margin="0,0,3,9" Grid.Row="0" Grid.Column="0" Height="55" VerticalAlignment="Top" x:Name="ActualLimitVrmPillBar" x:Uid="infoAActualL" Header="Реальная мощность" />
-                                    <styles:PillProgressBar Margin="3,0,0,9" Grid.Row="0" Grid.Column="1" Height="55" VerticalAlignment="Top" x:Name="StapmLimitVrmPillBar" x:Uid="infoAStapmL" Header="Мощность STAPM" />
-                                    <styles:PillValueButton Margin="0,0,3,0" Grid.Row="1" Grid.Column="0" x:Name="FastFrequencyRiseTime" x:Uid="infoAFast"/>
-                                    <styles:PillValueButton Margin="3,0,0,0" Grid.Row="1" Grid.Column="1" x:Name="SlowFrequencyRiseTime" x:Uid="infoASlow"/>
-
-                                    <Grid Grid.Row="2"
-                                          Grid.Column="0"
-                                          Grid.ColumnSpan="2"
-                                          HorizontalAlignment="Stretch"
-                                          Margin="12,8,12,12">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <FontIcon Grid.Column="0"
-                                                  Glyph="&#xE946;" Foreground="{ThemeResource TextFillColorSecondary}"
-                                                  VerticalAlignment="Center"
-                                                  Margin="-3,-1,0,0">
-                                            <FontIcon.RenderTransform>
-                                                <ScaleTransform ScaleX="0.5" ScaleY="0.5" CenterX="16" CenterY="16" />
-                                            </FontIcon.RenderTransform>
-                                        </FontIcon>
-                                        <TextBlock Grid.Column="1" x:Uid="Info_VrmDynamicChangeTimings"
-                                                   TextWrapping="Wrap" x:Name="VrmTimingsSign"
-                                                   Margin="5,3,0,-3" FontSize="12" IsTextSelectionEnabled="True"
-                                                   Foreground="{ThemeResource TextFillColorSecondary}"
-                                                   Text="На вашем устройстве время разгона процессора рассчитывается динамически в зависимости от нагрузки" />
-                                    </Grid>
-                                </Grid>
-                            </Grid>
-
+                            
                             <!-- Секция Адаптивные функции (видна только при активных адаптивных функциях) -->
                             <Grid Margin="6,8,1,0" x:Name="AdaptiveDetails" Visibility="Collapsed">
                                 <Grid HorizontalAlignment="Stretch"
@@ -1452,6 +1299,263 @@
                                 </Grid>
                             </Grid>
                             
+                            <!-- Секция VRM -->
+                            <!-- Секция Дополнительно VRM -->
+                            <Grid Margin="0,5,1,23" x:Name="VrmDetails" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <!-- Заголовок -->
+                                <TextBlock Grid.Row="0" Margin="11,7,0,6"
+                                           x:Uid="infoVrmPowersSpecifications" IsTextSelectionEnabled="True"
+                                           FontWeight="SemiBold">
+                                    Мощность и время буста
+                                </TextBlock>
+                                <!-- Время буста -->
+                                <Grid Grid.Row="1" HorizontalAlignment="Stretch">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition />
+                                        <ColumnDefinition />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>  
+                                    <styles:PillProgressBar Margin="0,0,3,9" Grid.Row="0" Grid.Column="0" Height="55" VerticalAlignment="Top" x:Name="ActualLimitVrmPillBar" x:Uid="infoAActualL" Header="Реальная мощность" />
+                                    <styles:PillProgressBar Margin="3,0,0,9" Grid.Row="0" Grid.Column="1" Height="55" VerticalAlignment="Top" x:Name="StapmLimitVrmPillBar" x:Uid="infoAStapmL" Header="Мощность STAPM" />
+                                    <styles:PillValueButton Margin="0,0,3,0" Grid.Row="1" Grid.Column="0" x:Name="FastFrequencyRiseTime" x:Uid="infoAFast"/>
+                                    <styles:PillValueButton Margin="3,0,0,0" Grid.Row="1" Grid.Column="1" x:Name="SlowFrequencyRiseTime" x:Uid="infoASlow"/>
+
+                                    <Grid Grid.Row="2"
+                                          Grid.Column="0"
+                                          Grid.ColumnSpan="2"
+                                          HorizontalAlignment="Stretch"
+                                          Margin="12,8,12,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon Grid.Column="0"
+                                                  Glyph="&#xE946;" Foreground="{ThemeResource TextFillColorSecondary}"
+                                                  VerticalAlignment="Center"
+                                                  Margin="-3,-1,0,0">
+                                            <FontIcon.RenderTransform>
+                                                <ScaleTransform ScaleX="0.5" ScaleY="0.5" CenterX="16" CenterY="16" />
+                                            </FontIcon.RenderTransform>
+                                        </FontIcon>
+                                        <TextBlock Grid.Column="1" x:Uid="Info_VrmDynamicChangeTimings"
+                                                   TextWrapping="Wrap" x:Name="VrmTimingsSign"
+                                                   Margin="5,3,0,-3" FontSize="12" IsTextSelectionEnabled="True"
+                                                   Foreground="{ThemeResource TextFillColorSecondary}"
+                                                   Text="На вашем устройстве время разгона процессора рассчитывается динамически в зависимости от нагрузки" />
+                                    </Grid>
+                                </Grid>
+                            </Grid>
+
+                            <!-- Секция Графика -->
+                            <!-- Секция Дискретная графика -->
+                            <Grid Margin="0,-5,1,23" x:Name="DiscreteGpuSectionMetrics" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <!-- Секция Характеристики -->
+                                <Grid Grid.Row="0" HorizontalAlignment="Stretch">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Заголовок -->
+                                    <TextBlock Grid.Row="0" Margin="11,0,0,5"
+                                               x:Name="DiscreteGpuName" IsTextSelectionEnabled="True"
+                                               FontWeight="SemiBold">
+                                        Nvidia
+                                    </TextBlock>
+                                    
+                                    <!-- Секция Частота и мощность (слева) -->
+                                    <Grid Grid.Row="0" Margin="0,25,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid Margin="0,0,3,0" Grid.Column="0"
+                                              HorizontalAlignment="Stretch">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <styles:PillProgressBar Grid.Row="0" Height="55" VerticalAlignment="Top" x:Name="DiscreteGpuFrequency" x:Uid="infoAFREQCPUPill" Header="Частота ГП" />
+                                            <styles:PillProgressBar Margin="0,9,0,0" Grid.Row="1" Height="55" VerticalAlignment="Top" x:Name="DiscreteGpuPower" x:Uid="infoAAVGL" Header="Мощность ГП" />
+                                        </Grid>
+                                                                
+                                        <!-- Секция Напряжение и температура ГП (справа) -->
+                                        <Grid Margin="3,0,0,0"
+                                              Grid.Column="1"
+                                              HorizontalAlignment="Stretch">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <styles:PillProgressBar Grid.Row="0" Height="55" VerticalAlignment="Top" x:Name="DiscreteGpuVoltage" x:Uid="infoAVOLTCPUPill" Header="Напряжение ГП" />
+                                            <styles:PillProgressBar Margin="0,9,0,0" Grid.Row="1" Height="55" VerticalAlignment="Top" x:Name="DiscreteGpuTemperature" x:Uid="infoAAPUTemp" Unit="℃" Header="Температура ГП" />
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
+                                <Grid Grid.Row="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
+                                    <styles:PillValueButton Grid.Column="0" Margin="0,0,3,0" x:Uid="infoDiscreteGpuUsage" x:Name="DiscreteGpuUsage" Unit="%"/>
+                                    <styles:PillValueButton Grid.Column="1" Margin="3,0,3,0" x:Uid="Info_GPU_VramFrequency" x:Name="DiscreteGpuVramFrequency"/>
+                                    <styles:PillValueButton Grid.Column="2" Margin="3,0,3,0" x:Uid="Info_GPU_VramSize" x:Name="DiscreteVramSize" IsSignOnly="True"/>
+                                    <styles:PillValueButton Grid.Column="3" Margin="3,0,3,0" x:Uid="Info_GPU_VramType" x:Name="DiscreteVramType" IsSignOnly="True"/>
+                                    <styles:PillValueButton Grid.Column="4" Margin="3,0,3,0" x:Uid="Info_GPU_VramWidth" x:Name="DiscreteVramWidth" IsSignOnly="True"/>
+                                    <styles:PillValueButton Grid.Column="5" Margin="3,0,0,0" x:Uid="Info_GPU_DriverVersion" x:Name="DiscreteDriverVersion" IsSignOnly="True"/>
+                                </Grid>
+                            </Grid>
+
+                            <!-- Секция Встроенная графика -->
+                            <Grid Margin="0,-11,1,23" x:Name="IntegratedGpuSectionMetrics" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <!-- Секция Характеристики -->
+                                <Grid Grid.Row="0" HorizontalAlignment="Stretch">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Заголовок -->
+                                    <TextBlock Grid.Row="0" Margin="11,0,0,5"
+                                               x:Name="IntegratedGpuName" IsTextSelectionEnabled="True"
+                                               FontWeight="SemiBold">
+                                        Unknown
+                                    </TextBlock>
+                                    
+                                    <!-- Секция Частота и мощность (слева) -->
+                                    <Grid Grid.Row="0" Margin="0,25,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid Margin="0,0,3,0" Grid.Column="0"
+                                              HorizontalAlignment="Stretch">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <styles:PillProgressBar Grid.Row="0" Height="55" VerticalAlignment="Top" x:Name="IntegratedGpuFrequencyBar" x:Uid="infoAFREQCPUPill" Header="Частота ГП" />
+                                            <styles:PillProgressBar Margin="0,9,0,0" Grid.Row="1" Height="55" VerticalAlignment="Top" x:Name="IntegratedGpuPowerLimitBar" x:Uid="infoAAVGL" Header="Мощность ГП" />
+                                        </Grid>
+                                                                
+                                        <!-- Секция Напряжение и температура ГП (справа) -->
+                                        <Grid Margin="3,0,0,0"
+                                              Grid.Column="1"
+                                              HorizontalAlignment="Stretch">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <styles:PillProgressBar Grid.Row="0" Height="55" VerticalAlignment="Top" x:Name="IntegratedGpuVoltageBar" x:Uid="infoAVOLTCPUPill" Header="Напряжение ГП" />
+                                            <styles:PillProgressBar Margin="0,9,0,0" Grid.Row="1" Height="55" VerticalAlignment="Top" x:Name="IntegratedGpuTemperatureBar" x:Uid="infoAAPUTemp" Unit="℃" Header="Температура ГП" />
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
+                                <Grid Grid.Row="1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
+                                    <styles:PillValueButton Grid.Column="0" Margin="0,0,3,0" x:Uid="Info_GPU_VramSize" x:Name="IntegratedVramSize" Unit="—" IsSignOnly="True"/>
+                                    <styles:PillValueButton Grid.Column="1" Margin="3,0,3,0" x:Uid="Info_GPU_VramType" x:Name="IntegratedVramType" IsSignOnly="True"/>
+                                    <styles:PillValueButton Grid.Column="2" Margin="3,0,3,0" x:Uid="Info_GPU_VramWidth" x:Name="IntegratedVramWidth" IsSignOnly="True"/>
+                                    <styles:PillValueButton Grid.Column="3" Margin="3,0,0,0" x:Uid="Info_GPU_DriverVersion" x:Name="IntegratedDriverVersion" Unit="—" IsSignOnly="True"/>
+                                </Grid>
+                            </Grid>
+                            
+                            <!-- Секция ОЗУ -->
+                            <!-- Секция Быстрые тайминги ОЗУ -->
+                            <Grid Margin="6,8,1,0" x:Name="RamDetails" Visibility="Collapsed">
+                                <Grid Grid.Column="0"
+                                      HorizontalAlignment="Stretch"
+                                      Margin="12,0,12,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Grid.Column="0"
+                                              Glyph="&#xE946;" Foreground="{ThemeResource TextFillColorSecondary}"
+                                              VerticalAlignment="Center"
+                                              Margin="-3,-1,0,0">
+                                        <FontIcon.RenderTransform>
+                                            <ScaleTransform ScaleX="0.5" ScaleY="0.5" CenterX="16" CenterY="16" />
+                                        </FontIcon.RenderTransform>
+                                    </FontIcon>
+                                    <TextBlock Grid.Column="1"
+                                               TextWrapping="Wrap"
+                                               Margin="5,3,0,-3" FontSize="12" IsTextSelectionEnabled="True"
+                                               Foreground="{ThemeResource TextFillColorSecondary}">
+                                        <Run x:Uid="infoARAMQuickTimings"/>
+                                        <Run x:Name="RamTimingsQuickRun"/>
+                                    </TextBlock>
+                                </Grid>
+                            </Grid>
+
+                            <!-- Секция Батарея -->
+                            <!-- Секция Советы батареи -->
+                            <Grid Margin="6,8,1,0" x:Name="BatterySuggestionDetails">
+                                <!-- Секция Советы -->
+                                <Grid HorizontalAlignment="Stretch" Height="Auto">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition />
+                                        <ColumnDefinition />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Контент -->
+                                    <Grid Grid.Column="0"
+                                          Grid.ColumnSpan="2"
+                                          HorizontalAlignment="Stretch"
+                                          Margin="12,0,12,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon Grid.Column="0"
+                                                  Glyph="&#xE946;" Foreground="{ThemeResource TextFillColorSecondary}"
+                                                  VerticalAlignment="Center"
+                                                  Margin="-3,-1,0,0">
+                                            <FontIcon.RenderTransform>
+                                                <ScaleTransform ScaleX="0.5" ScaleY="0.5" CenterX="16" CenterY="16" />
+                                            </FontIcon.RenderTransform>
+                                        </FontIcon>
+                                        <TextBlock Grid.Column="1"
+                                                   TextWrapping="Wrap"
+                                                   Margin="5,3,0,-3" FontSize="12" IsTextSelectionEnabled="True"
+                                                   Foreground="{ThemeResource TextFillColorSecondary}">
+                                            <Run x:Name="BatteryConditionCaption" x:Uid="InfoBatterySuggestion_Normal" />
+                                            <Run x:Name="BatteryHighChargeLevel"
+                                                 x:Uid="InfoBatterySuggestion_HighChargeLevel" />
+                                            <Run x:Name="BatteryHighChargeLevelDesc"
+                                                 Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                 Text="80-85%" />
+                                        </TextBlock>
+                                    </Grid>
+                                </Grid>
+
+                            </Grid>
+                            
                             <!-- Секция Производительные состояния -->
                             <Grid Visibility="Collapsed" Margin="0,-1,1,23"
                                   x:Name="PowerStatesSection"
@@ -1594,7 +1698,6 @@
                                                        x:Name="PowerState2Fid" VerticalAlignment="Center" />
                                         </Grid>
                                     </StackPanel>
-                                    
                                     <StackPanel VerticalAlignment="Top" Margin="2,12,12,8" Padding="0,0,0,4"
                                                 Spacing="11" Grid.Column="2">
                                         <Grid x:Name="PowerState0DidPlate">
@@ -1639,8 +1742,7 @@
                                                         x:Name="PowerState2Did" VerticalAlignment="Center" />
                                          </Grid>
                                     </StackPanel>
-                                    
-                                     <StackPanel VerticalAlignment="Top" Margin="2,12,12,8" Padding="0,0,0,4"
+                                    <StackPanel VerticalAlignment="Top" Margin="2,12,12,8" Padding="0,0,0,4"
                                                 Spacing="11" Grid.Column="3">
                                          <Grid x:Name="PowerState0VoltagePlate">
                                              <Grid.RowDefinitions>
@@ -1687,295 +1789,6 @@
                                          </Grid>
                                     </StackPanel>
                                 </Grid>
-                                <!--<StackPanel Margin="0,12,12,8" Spacing="11" Grid.Row="1">
-                                    <Grid Height="30">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="120" />
-                                            <ColumnDefinition Width="*" MaxWidth="156" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                   Foreground="{ThemeResource TextFillColorSecondary}"
-                                                   x:Uid="infoAPSTState" VerticalAlignment="Center">
-                                            State
-                                        </TextBlock>
-                                        <ProgressBar Value="0" Maximum="3" x:Name="PowerStateBar"
-                                                     HorizontalAlignment="Stretch" CornerRadius="8" MinHeight="16"
-                                                     Grid.Column="1" />
-                                        <TextBlock Grid.Column="2" Margin="11,3,0,3"
-                                                   x:Name="PowerState" VerticalAlignment="Center" />
-                                    </Grid>
-
-                                    <Grid Height="30">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="120" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                   Foreground="{ThemeResource TextFillColorSecondary}"
-                                                   VerticalAlignment="Center">
-                                            <Run x:Uid="infoAPSTState" />
-                                            <Run Text="P0" />
-                                        </TextBlock>
-                                        <TextBlock Grid.Column="1" Margin="11,3,0,3"
-                                                   VerticalAlignment="Center">
-                                            <Run x:Name="PowerState0" />
-                                            <Run Foreground="{ThemeResource TextFillColorTertiary}" FontSize="13"
-                                                 x:Name="PowerState0Desc" />
-                                        </TextBlock>
-                                    </Grid>
-
-                                    <Grid Height="30">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="120" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                   Foreground="{ThemeResource TextFillColorSecondary}"
-                                                   VerticalAlignment="Center">
-                                            <Run x:Uid="infoAPSTState" />
-                                            <Run Text="P1" />
-                                        </TextBlock>
-                                        <TextBlock Grid.Column="1" Margin="11,3,0,3"
-                                                   VerticalAlignment="Center">
-                                            <Run x:Name="PowerState1" />
-                                            <Run Foreground="{ThemeResource TextFillColorTertiary}" FontSize="13"
-                                                 x:Name="PowerState1Desc" />
-                                        </TextBlock>
-                                    </Grid>
-
-                                    <Grid Height="30">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="120" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                   Foreground="{ThemeResource TextFillColorSecondary}"
-                                                   VerticalAlignment="Center">
-                                            <Run x:Uid="infoAPSTState" />
-                                            <Run Text="P2" />
-                                        </TextBlock>
-                                        <TextBlock Grid.Column="1" Margin="11,3,0,3"
-                                                   VerticalAlignment="Center">
-                                            <Run x:Name="PowerState2" />
-                                            <Run Foreground="{ThemeResource TextFillColorTertiary}" FontSize="13"
-                                                 x:Name="PowerState2Desc" />
-                                        </TextBlock>
-                                    </Grid>
-                                </StackPanel>-->
-                            </Grid>
-
-                            <!-- Секция Дискретная графика -->
-                            <Grid Margin="0,-5,1,23" x:Name="DiscreteGpuSectionMetrics" Visibility="Collapsed">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                                <!-- Секция Характеристики -->
-                                <Grid Grid.Row="0" HorizontalAlignment="Stretch">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-
-                                    <!-- Заголовок -->
-                                    <TextBlock Grid.Row="0" Margin="11,0,0,5"
-                                               x:Name="DiscreteGpuName" IsTextSelectionEnabled="True"
-                                               FontWeight="SemiBold">
-                                        Nvidia
-                                    </TextBlock>
-                                    
-                                    <!-- Секция Частота и мощность (слева) -->
-                                    <Grid Grid.Row="0" Margin="0,25,0,10">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition/>
-                                            <ColumnDefinition/>
-                                        </Grid.ColumnDefinitions>
-                                        <Grid Margin="0,0,3,0" Grid.Column="0"
-                                              HorizontalAlignment="Stretch">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <styles:PillProgressBar Grid.Row="0" Height="55" VerticalAlignment="Top" x:Name="DiscreteGpuFrequency" x:Uid="infoAFREQCPUPill" Header="Частота ГП" />
-                                            <styles:PillProgressBar Margin="0,9,0,0" Grid.Row="1" Height="55" VerticalAlignment="Top" x:Name="DiscreteGpuPower" x:Uid="infoAAVGL" Header="Мощность ГП" />
-                                        </Grid>
-                                                                
-                                        <!-- Секция Напряжение и температура ГП (справа) -->
-                                        <Grid Margin="3,0,0,0"
-                                              Grid.Column="1"
-                                              HorizontalAlignment="Stretch">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <styles:PillProgressBar Grid.Row="0" Height="55" VerticalAlignment="Top" x:Name="DiscreteGpuVoltage" x:Uid="infoAVOLTCPUPill" Header="Напряжение ГП" />
-                                            <styles:PillProgressBar Margin="0,9,0,0" Grid.Row="1" Height="55" VerticalAlignment="Top" x:Name="DiscreteGpuTemperature" x:Uid="infoAAPUTemp" Unit="℃" Header="Температура ГП" />
-                                        </Grid>
-                                    </Grid>
-                                </Grid>
-                                <Grid Grid.Row="1">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition/>
-                                        <ColumnDefinition/>
-                                        <ColumnDefinition/>
-                                        <ColumnDefinition/>
-                                        <ColumnDefinition/>
-                                        <ColumnDefinition/>
-                                    </Grid.ColumnDefinitions>
-                                    <styles:PillValueButton Grid.Column="0" Margin="0,0,3,0" x:Uid="infoDiscreteGpuUsage" x:Name="DiscreteGpuUsage" Unit="%"/>
-                                    <styles:PillValueButton Grid.Column="1" Margin="3,0,3,0" x:Uid="Info_GPU_VramFrequency" x:Name="DiscreteGpuVramFrequency"/>
-                                    <styles:PillValueButton Grid.Column="2" Margin="3,0,3,0" x:Uid="Info_GPU_VramSize" x:Name="DiscreteVramSize" IsSignOnly="True"/>
-                                    <styles:PillValueButton Grid.Column="3" Margin="3,0,3,0" x:Uid="Info_GPU_VramType" x:Name="DiscreteVramType" IsSignOnly="True"/>
-                                    <styles:PillValueButton Grid.Column="4" Margin="3,0,3,0" x:Uid="Info_GPU_VramWidth" x:Name="DiscreteVramWidth" IsSignOnly="True"/>
-                                    <styles:PillValueButton Grid.Column="5" Margin="3,0,0,0" x:Uid="Info_GPU_DriverVersion" x:Name="DiscreteDriverVersion" IsSignOnly="True"/>
-                                </Grid>
-                            </Grid>
-
-                            <!-- Секция Встроенная графика -->
-                            <Grid Margin="0,-11,1,23" x:Name="IntegratedGpuSectionMetrics" Visibility="Collapsed">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                                <!-- Секция Характеристики -->
-                                <Grid Grid.Row="0" HorizontalAlignment="Stretch">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-
-                                    <!-- Заголовок -->
-                                    <TextBlock Grid.Row="0" Margin="11,0,0,5"
-                                               x:Name="IntegratedGpuName" IsTextSelectionEnabled="True"
-                                               FontWeight="SemiBold">
-                                        Unknown
-                                    </TextBlock>
-                                    
-                                    <!-- Секция Частота и мощность (слева) -->
-                                    <Grid Grid.Row="0" Margin="0,25,0,10">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition/>
-                                            <ColumnDefinition/>
-                                        </Grid.ColumnDefinitions>
-                                        <Grid Margin="0,0,3,0" Grid.Column="0"
-                                              HorizontalAlignment="Stretch">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <styles:PillProgressBar Grid.Row="0" Height="55" VerticalAlignment="Top" x:Name="IntegratedGpuFrequencyBar" x:Uid="infoAFREQCPUPill" Header="Частота ГП" />
-                                            <styles:PillProgressBar Margin="0,9,0,0" Grid.Row="1" Height="55" VerticalAlignment="Top" x:Name="IntegratedGpuPowerLimitBar" x:Uid="infoAAVGL" Header="Мощность ГП" />
-                                        </Grid>
-                                                                
-                                        <!-- Секция Напряжение и температура ГП (справа) -->
-                                        <Grid Margin="3,0,0,0"
-                                              Grid.Column="1"
-                                              HorizontalAlignment="Stretch">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <styles:PillProgressBar Grid.Row="0" Height="55" VerticalAlignment="Top" x:Name="IntegratedGpuVoltageBar" x:Uid="infoAVOLTCPUPill" Header="Напряжение ГП" />
-                                            <styles:PillProgressBar Margin="0,9,0,0" Grid.Row="1" Height="55" VerticalAlignment="Top" x:Name="IntegratedGpuTemperatureBar" x:Uid="infoAAPUTemp" Unit="℃" Header="Температура ГП" />
-                                        </Grid>
-                                    </Grid>
-                                </Grid>
-                                <Grid Grid.Row="1">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition/>
-                                        <ColumnDefinition/>
-                                        <ColumnDefinition/>
-                                        <ColumnDefinition/>
-                                    </Grid.ColumnDefinitions>
-                                    <styles:PillValueButton Grid.Column="0" Margin="0,0,3,0" x:Uid="Info_GPU_VramSize" x:Name="IntegratedVramSize" Unit="—" IsSignOnly="True"/>
-                                    <styles:PillValueButton Grid.Column="1" Margin="3,0,3,0" x:Uid="Info_GPU_VramType" x:Name="IntegratedVramType" IsSignOnly="True"/>
-                                    <styles:PillValueButton Grid.Column="2" Margin="3,0,3,0" x:Uid="Info_GPU_VramWidth" x:Name="IntegratedVramWidth" IsSignOnly="True"/>
-                                    <styles:PillValueButton Grid.Column="3" Margin="3,0,0,0" x:Uid="Info_GPU_DriverVersion" x:Name="IntegratedDriverVersion" Unit="—" IsSignOnly="True"/>
-                                </Grid>
-                            </Grid>
-
-                            <!-- Секция Быстрые тайминги ОЗУ -->
-                            <Grid Margin="6,8,1,0" x:Name="RamDetails" Visibility="Collapsed">
-                                <Grid Grid.Column="0"
-                                      HorizontalAlignment="Stretch"
-                                      Margin="12,0,12,12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <FontIcon Grid.Column="0"
-                                              Glyph="&#xE946;" Foreground="{ThemeResource TextFillColorSecondary}"
-                                              VerticalAlignment="Center"
-                                              Margin="-3,-1,0,0">
-                                        <FontIcon.RenderTransform>
-                                            <ScaleTransform ScaleX="0.5" ScaleY="0.5" CenterX="16" CenterY="16" />
-                                        </FontIcon.RenderTransform>
-                                    </FontIcon>
-                                    <TextBlock Grid.Column="1"
-                                               TextWrapping="Wrap"
-                                               Margin="5,3,0,-3" FontSize="12" IsTextSelectionEnabled="True"
-                                               Foreground="{ThemeResource TextFillColorSecondary}">
-                                        <Run x:Uid="infoARAMQuickTimings"/>
-                                        <Run x:Name="RamTimingsQuickRun"/>
-                                    </TextBlock>
-                                </Grid>
-                            </Grid>
-
-                            <!-- Секция Советы батареи -->
-                            <Grid Margin="6,8,1,23" x:Name="BatterySuggestionDetails">
-                                <!-- Секция Советы -->
-                                <Grid HorizontalAlignment="Stretch"
-                                      Background="{ThemeResource ControlStrokeColorDefaultBrush}" Height="Auto"
-                                      CornerRadius="10" Shadow="{ThemeResource SharedShadow}" Translation="0,0,14">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition />
-                                        <ColumnDefinition />
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-
-                                    <!-- Заголовок -->
-                                    <TextBlock Grid.Row="0" Margin="11,7,0,6"
-                                               Foreground="{ThemeResource TextFillColorSecondary}"
-                                               x:Uid="InfoBatterySuggestion"
-                                               FontWeight="SemiBold">
-                                        Совет
-                                    </TextBlock>
-
-                                    <!-- Контент -->
-                                    <Grid Grid.Row="1"
-                                          Grid.Column="0"
-                                          Grid.ColumnSpan="2"
-                                          HorizontalAlignment="Stretch"
-                                          Margin="12,0,12,12">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <FontIcon Grid.Column="0"
-                                                  Glyph="&#xE946;" Foreground="{ThemeResource TextFillColorSecondary}"
-                                                  VerticalAlignment="Center"
-                                                  Margin="-3,-1,0,0">
-                                            <FontIcon.RenderTransform>
-                                                <ScaleTransform ScaleX="0.8" ScaleY="0.8" CenterX="16" CenterY="16" />
-                                            </FontIcon.RenderTransform>
-                                        </FontIcon>
-                                        <TextBlock Grid.Column="1"
-                                                   TextWrapping="Wrap"
-                                                   Margin="8,0,0,0">
-                                            <Run x:Name="BatteryConditionCaption" x:Uid="InfoBatterySuggestion_Normal" />
-                                            <Run x:Name="BatteryHighChargeLevel"
-                                                 x:Uid="InfoBatterySuggestion_HighChargeLevel" />
-                                            <Run x:Name="BatteryHighChargeLevelDesc"
-                                                 Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                                 Text="80-85%" />
-                                        </TextBlock>
-                                    </Grid>
-                                </Grid>
-
                             </Grid>
                         </StackPanel>
                     </Grid>

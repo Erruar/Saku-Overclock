@@ -286,7 +286,7 @@ public sealed partial class ИнформацияPage
                 _doNotTrackBattery = true;
             }
 
-            BatteryHealth.Text = _sensorsInformation.BatteryHealth;
+            BatteryHealthBar.Unit = _sensorsInformation.BatteryHealth;
 
             var batteryHealth = 100 - (double)GetSystemInfo.GetBatteryHealth() * 100;
             BatteryHealthBar.Value = batteryHealth;
@@ -295,8 +295,8 @@ public sealed partial class ИнформацияPage
                 BatteryConditionCaption.Text = BatteryBadHealth;
             }
 
-            BatteryCycles.Text = _sensorsInformation.BatteryCycles;
-            BatteryCapacity.Text = _sensorsInformation.BatteryCapacity;
+            BatteryCycles.Unit = _sensorsInformation.BatteryCycles;
+            BatteryCapacity.Unit = _sensorsInformation.BatteryCapacity;
             _batName = _sensorsInformation.BatteryName ?? "Unknown";
 
             _isBatteryInformationLoaded = true;
@@ -582,11 +582,8 @@ public sealed partial class ИнформацияPage
             var previousMaxBatRate = 0d;
             if (!_doNotTrackBattery)
             {
-                BatteryChargeRate.Text = $"{_sensorsInformation.BatteryChargeRate:0.##}{WattUnit}";
-                var chargeRate = Math.Abs(_sensorsInformation.BatteryChargeRate);
-                SetBarMaxValueHelper(BatteryChargeRateBar, chargeRate);
-
-                BatteryPercent.Text = $"{_sensorsInformation.BatteryPercent}%";
+                BatteryChargeRateBar.Value = _sensorsInformation.BatteryChargeRate;
+                BatteryPercentBar.Value = _sensorsInformation.BatteryPercent;
                 var batteryPercent = (double)GetSystemInfo.GetBatteryPercent();
                 BatteryPercentBar.Value = batteryPercent;
                 if (batteryPercent > 80 && BatteryHighChargeLevel.Text != HighChargeLevel)
@@ -605,11 +602,11 @@ public sealed partial class ИнформацияPage
                     BatteryHighChargeLevelDesc.Text = string.Empty;
                 }
 
-                BatteryTime.Text = _sensorsInformation.BatteryLifeTime < 0
+                BatteryTime.Unit = _sensorsInformation.BatteryLifeTime < 0
                     ? BatFromWall
                     : GetSystemInfo.ConvertBatteryLifeTime(_sensorsInformation.BatteryLifeTime);
                 BatteryUsageBigBanner.Text = BatteryUsage.Text =
-                    BatteryPercent.Text + " " + BatteryChargeRate.Text + "\n" + BatteryTime.Text;
+                    BatteryPercentBar.Value + "% " + BatteryChargeRateBar.Value + $"{WattUnit}\n" + BatteryTime.Unit;
 
                 currBatRate = Math.Abs(_sensorsInformation.BatteryChargeRate);
                 previousMaxBatRate = _maxBatRate;

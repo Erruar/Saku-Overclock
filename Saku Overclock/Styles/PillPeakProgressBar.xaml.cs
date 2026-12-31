@@ -19,6 +19,11 @@ public sealed partial class PillPeakProgressBar : UserControl
     private DispatcherQueueTimer? _sampleTimer;
     private double _progressRatio;
 
+    // В абсолютном режиме масштаб хранит максимальный модуль значения
+    // за всё время жизни экземпляра контрола. Он не сбрасывается при Unloaded.
+    private double _allTimeMaximumMagnitude;
+    private bool _hasAllTimeMaximum;
+
     public PillPeakProgressBar()
     {
         InitializeComponent();
@@ -26,6 +31,7 @@ public sealed partial class PillPeakProgressBar : UserControl
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
 
+        ObserveAllTimeMaximum(Value);
         UpdateVisuals();
     }
 
@@ -52,7 +58,7 @@ public sealed partial class PillPeakProgressBar : UserControl
             typeof(PillPeakProgressBar),
             new PropertyMetadata(0d, OnValueChanged));
 
-    /// <summary>Текущее значение в исходных единицах, например амперах.</summary>
+    /// <summary>Текущее исходное значение, например ток или мощность.</summary>
     public double Value
     {
         get => (double)GetValue(ValueProperty);
@@ -66,11 +72,61 @@ public sealed partial class PillPeakProgressBar : UserControl
             typeof(PillPeakProgressBar),
             new PropertyMetadata("A", OnTextPropertyChanged));
 
-    /// <summary>Единица исходного значения и пика. По умолчанию — A.</summary>
+    /// <summary>Единица для максимума и пика в процентном режиме. По умолчанию — A.</summary>
     public string? Unit
     {
         get => (string)GetValue(UnitProperty);
         set => SetValue(UnitProperty, value);
+    }
+
+    public static readonly DependencyProperty ValueUnitProperty =
+        DependencyProperty.Register(
+            nameof(ValueUnit),
+            typeof(string),
+            typeof(PillPeakProgressBar),
+            new PropertyMetadata("%", OnValueUnitChanged));
+
+    /// <summary>
+    /// Единица основного значения. По умолчанию — %. В абсолютном режиме
+    /// эта же единица используется для отображения пика и адаптивного максимума.
+    /// </summary>
+    public string? ValueUnit
+    {
+        get => (string)GetValue(ValueUnitProperty);
+        set => SetValue(ValueUnitProperty, value);
+    }
+
+    public static readonly DependencyProperty ShowPercentageProperty =
+        DependencyProperty.Register(
+            nameof(ShowPercentage),
+            typeof(bool),
+            typeof(PillPeakProgressBar),
+            new PropertyMetadata(true, OnDisplayModeChanged));
+
+    /// <summary>
+    /// True — основное значение и заливка отображаются относительно Maximum в процентах.
+    /// False — отображается исходное значение, заливка использует адаптивный максимум модуля Value.
+    /// </summary>
+    public bool ShowPercentage
+    {
+        get => (bool)GetValue(ShowPercentageProperty);
+        set => SetValue(ShowPercentageProperty, value);
+    }
+
+    public static readonly DependencyProperty ShowMaximumProperty =
+        DependencyProperty.Register(
+            nameof(ShowMaximum),
+            typeof(bool),
+            typeof(PillPeakProgressBar),
+            new PropertyMetadata(true, OnShowMaximumChanged));
+
+    /// <summary>
+    /// Показывать ли часть подписи с максимумом. Пик продолжает отображаться независимо от этого свойства.
+    /// </summary>
+    public bool ShowMaximum
+    {
+        get => (bool)GetValue(ShowMaximumProperty);
+        set => SetValue(ShowMaximumProperty, value);
     }
 
     public static readonly DependencyProperty MaximumProperty =
@@ -80,7 +136,10 @@ public sealed partial class PillPeakProgressBar : UserControl
             typeof(PillPeakProgressBar),
             new PropertyMetadata(double.NaN, OnMaximumChanged));
 
-    /// <summary>Предел тока, относительно которого рассчитывается процент.</summary>
+    /// <summary>
+    /// Явный предел для процентного режима. Значение -1 отключает контрол.
+    /// В абсолютном режиме для масштаба используется адаптивный максимум.
+    /// </summary>
     public double Maximum
     {
         get => (double)GetValue(MaximumProperty);
@@ -108,7 +167,7 @@ public sealed partial class PillPeakProgressBar : UserControl
             typeof(PillPeakProgressBar),
             new PropertyMetadata(string.Empty, OnValueLabelChanged));
 
-    /// <summary>Необязательная подпись после процента.</summary>
+    /// <summary>Необязательная подпись после основного значения.</summary>
     public string? ValueLabel
     {
         get => (string)GetValue(ValueLabelProperty);
@@ -136,7 +195,7 @@ public sealed partial class PillPeakProgressBar : UserControl
             typeof(PillPeakProgressBar),
             new PropertyMetadata("infoPeakPrefix/Text".GetLocalized(), OnTextPropertyChanged));
 
-    /// <summary>Подпись перед скользящим пиковым значением, например «пик» или «peak».</summary>
+    /// <summary>Подпись перед пиковым значением, например «пик» или «peak».</summary>
     public string PeakPrefix
     {
         get => (string)GetValue(PeakPrefixProperty);
@@ -159,8 +218,15 @@ public sealed partial class PillPeakProgressBar : UserControl
         DependencyObject dependencyObject,
         DependencyPropertyChangedEventArgs args)
     {
-        if (dependencyObject is PillPeakProgressBar control)
-            control.UpdateValueAndProgress();
+        if (dependencyObject is not PillPeakProgressBar control)
+            return;
+
+        control.ObserveAllTimeMaximum(control.Value);
+        control.UpdateValueAndProgress();
+
+        // В абсолютном режиме адаптивный максимум может измениться прямо сейчас.
+        if (!control.ShowPercentage && control.ShowMaximum)
+            control.UpdateMaximumText();
     }
 
     private static void OnMaximumChanged(
@@ -175,6 +241,36 @@ public sealed partial class PillPeakProgressBar : UserControl
     }
 
     private static void OnTextPropertyChanged(
+        DependencyObject dependencyObject,
+        DependencyPropertyChangedEventArgs args)
+    {
+        if (dependencyObject is PillPeakProgressBar control)
+            control.UpdateMaximumText();
+    }
+
+    private static void OnValueUnitChanged(
+        DependencyObject dependencyObject,
+        DependencyPropertyChangedEventArgs args)
+    {
+        if (dependencyObject is not PillPeakProgressBar control)
+            return;
+
+        control.UpdateValueAndProgress();
+        control.UpdateMaximumText();
+    }
+
+    private static void OnDisplayModeChanged(
+        DependencyObject dependencyObject,
+        DependencyPropertyChangedEventArgs args)
+    {
+        if (dependencyObject is not PillPeakProgressBar control)
+            return;
+
+        control.UpdateValueAndProgress();
+        control.UpdateMaximumText();
+    }
+
+    private static void OnShowMaximumChanged(
         DependencyObject dependencyObject,
         DependencyPropertyChangedEventArgs args)
     {
@@ -198,7 +294,6 @@ public sealed partial class PillPeakProgressBar : UserControl
             return;
 
         HeaderTextBlock.Text = Header ?? string.Empty;
-        UnitTextBlockRun.Text = "%";
 
         UpdateValueAndProgress();
         UpdateValueLabel();
@@ -214,11 +309,19 @@ public sealed partial class PillPeakProgressBar : UserControl
         {
             ValueTextBlock.Text = string.Empty;
             UnitTextBlockRun.Text = "—";
+            UnitTextBlock.Margin = new Thickness(0, -1, 0, 1);
+        }
+        else if (ShowPercentage)
+        {
+            ValueTextBlock.Text = FormatPercentage(Value, Maximum);
+            UnitTextBlockRun.Text = ValueUnit ?? string.Empty;
+            UnitTextBlock.Margin = new Thickness(0, -1, 0, 1);
         }
         else
         {
-            ValueTextBlock.Text = FormatPercentage(Value, Maximum);
-            UnitTextBlockRun.Text = "%";
+            ValueTextBlock.Text = FormatSignedValue(Value);
+            UnitTextBlockRun.Text = ValueUnit ?? string.Empty;
+            UnitTextBlock.Margin = (Thickness)Resources["PillPeakProgressBarValueUnitMargin"];
         }
 
         _progressRatio = CalculateProgressRatio();
@@ -250,51 +353,97 @@ public sealed partial class PillPeakProgressBar : UserControl
             return;
         }
 
-        // Без заданного положительного максимума процент вычислить нельзя.
-        if (double.IsNaN(Maximum) || Maximum < 0d)
+        string maximumText = string.Empty;
+        string unitSuffix;
+        double peak;
+        string peakText;
+
+        if (ShowPercentage)
         {
-            MaximumTextBlock.Text = string.Empty;
-            MaximumTextBlock.Visibility = Visibility.Collapsed;
-            return;
+            unitSuffix = FormatUnitSuffix(Unit);
+
+            // Сохраняем прежнее поведение процентного режима:
+            // без корректного явного Maximum подпись максимума не отображается.
+            if (ShowMaximum && (double.IsNaN(Maximum) || Maximum < 0d))
+            {
+                MaximumTextBlock.Text = string.Empty;
+                MaximumTextBlock.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            if (ShowMaximum)
+            {
+                maximumText = FormatPrefix(MaximumPrefix) + FormatNumber(Maximum) + unitSuffix;
+            }
+
+            peak = GetPeakValue(useMagnitude: false);
+            peakText = FormatPrefix(PeakPrefix) + FormatNumber(peak) + unitSuffix;
+        }
+        else
+        {
+            unitSuffix = FormatUnitSuffix(ValueUnit);
+
+            if (ShowMaximum && _hasAllTimeMaximum)
+            {
+                maximumText = FormatPrefix(MaximumPrefix)
+                    + FormatNumber(_allTimeMaximumMagnitude)
+                    + unitSuffix;
+            }
+
+            // Для абсолютных значений выбираем максимальный модуль,
+            // но сохраняем знак исходного измерения (+/-).
+            peak = GetPeakValue(useMagnitude: true);
+            peakText = FormatPrefix(PeakPrefix) + FormatSignedValue(peak) + unitSuffix;
         }
 
-        var maximumPrefix = string.IsNullOrWhiteSpace(MaximumPrefix)
-            ? string.Empty
-            : MaximumPrefix.Trim() + " ";
+        if (!string.IsNullOrEmpty(maximumText) && !string.IsNullOrEmpty(peakText))
+            MaximumTextBlock.Text = maximumText + " · " + peakText;
+        else if (!string.IsNullOrEmpty(maximumText))
+            MaximumTextBlock.Text = maximumText;
+        else
+            MaximumTextBlock.Text = peakText;
 
-        var unit = string.IsNullOrWhiteSpace(Unit)
-            ? string.Empty
-            : " " + Unit;
-
-        var peakPrefix = string.IsNullOrWhiteSpace(PeakPrefix)
-            ? string.Empty
-            : PeakPrefix.Trim() + " ";
-
-        var peak = GetPeakValue();
-        var peakText = " · " + peakPrefix + FormatNumber(peak) + unit;
-
-        MaximumTextBlock.Text = maximumPrefix + FormatNumber(Maximum) + unit + peakText;
-        MaximumTextBlock.Visibility = Visibility.Visible;
+        MaximumTextBlock.Visibility = string.IsNullOrWhiteSpace(MaximumTextBlock.Text)
+            ? Visibility.Collapsed
+            : Visibility.Visible;
     }
 
     private double CalculateProgressRatio()
     {
-        if (IsDisabled || double.IsNaN(Maximum) || Maximum < 0d)
+        if (IsDisabled)
             return 0d;
 
-        if (double.IsNaN(Value) || double.IsNegativeInfinity(Value))
+        if (ShowPercentage)
+        {
+            if (double.IsNaN(Maximum) || Maximum < 0d)
+                return 0d;
+
+            if (double.IsNaN(Value) || double.IsNegativeInfinity(Value))
+                return 0d;
+
+            if (double.IsPositiveInfinity(Value))
+                return 1d;
+
+            if (Maximum == 0d)
+                return Value > 0d ? 1d : 0d;
+
+            if (double.IsPositiveInfinity(Maximum))
+                return 0d;
+
+            return ClampRatio(Value / Maximum);
+        }
+
+        if (double.IsNaN(Value))
             return 0d;
 
-        if (double.IsPositiveInfinity(Value))
+        if (double.IsInfinity(Value))
             return 1d;
 
-        if (Maximum == 0d)
-            return Value > 0d ? 1d : 0d;
-
-        if (double.IsPositiveInfinity(Maximum))
+        if (!_hasAllTimeMaximum || _allTimeMaximumMagnitude <= 0d)
             return 0d;
 
-        return ClampRatio(Value / Maximum);
+        // В абсолютном режиме направление не влияет на длину заливки.
+        return ClampRatio(Math.Abs(Value) / _allTimeMaximumMagnitude);
     }
 
     private static string FormatPercentage(double value, double maximum)
@@ -337,24 +486,53 @@ public sealed partial class PillPeakProgressBar : UserControl
             .ToString("0", CultureInfo.CurrentCulture);
     }
 
-    private double GetPeakValue()
+    private double GetPeakValue(bool useMagnitude)
     {
         var hasValue = false;
-        var peak = double.NegativeInfinity;
+        var peak = double.NaN;
+        var peakMagnitude = double.NegativeInfinity;
 
         foreach (var sample in _samples)
         {
             if (double.IsNaN(sample))
                 continue;
 
-            if (!hasValue || sample > peak)
+            if (!useMagnitude)
+            {
+                // Сохраняем прежний алгоритм для VRM: наибольшее signed-значение.
+                if (!hasValue || sample > peak)
+                {
+                    peak = sample;
+                    hasValue = true;
+                }
+
+                continue;
+            }
+
+            var magnitude = Math.Abs(sample);
+            if (!hasValue || magnitude > peakMagnitude)
             {
                 peak = sample;
+                peakMagnitude = magnitude;
                 hasValue = true;
             }
         }
 
         return hasValue ? peak : double.NaN;
+    }
+
+    private void ObserveAllTimeMaximum(double value)
+    {
+        // Не даём бесконечности навсегда обнулить масштаб последующих конечных значений.
+        if (!double.IsFinite(value))
+            return;
+
+        var magnitude = Math.Abs(value);
+        if (!_hasAllTimeMaximum || magnitude > _allTimeMaximumMagnitude)
+        {
+            _allTimeMaximumMagnitude = magnitude;
+            _hasAllTimeMaximum = true;
+        }
     }
 
     private void AddSample(double value)
@@ -367,10 +545,13 @@ public sealed partial class PillPeakProgressBar : UserControl
 
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
-        // Начинаем новое окно выборки при каждом появлении контрола.
+        // Окно из 60 измерений начинается заново при каждом появлении контрола.
+        // Адаптивный максимум за всё время при этом сохраняется.
         _samples.Clear();
+        ObserveAllTimeMaximum(Value);
         AddSample(Value);
         UpdateMaximumText();
+        UpdateValueAndProgress();
 
         if (_sampleTimer is null)
         {
@@ -394,8 +575,9 @@ public sealed partial class PillPeakProgressBar : UserControl
 
     private void OnSampleTimerTick(DispatcherQueueTimer sender, object args)
     {
-        // Таймер нужен и для повторяющихся значений: DP callback не срабатывает,
-        // если новое значение совпадает с предыдущим.
+        // Таймер добавляет измерение каждые 300 мс, в том числе если Value не изменился
+        // и DependencyProperty callback поэтому не был вызван.
+        ObserveAllTimeMaximum(Value);
         AddSample(Value);
         UpdateMaximumText();
     }
@@ -447,5 +629,41 @@ public sealed partial class PillPeakProgressBar : UserControl
             return "—";
 
         return value.ToString("#0.#", CultureInfo.CurrentCulture);
+    }
+
+    private static string FormatSignedValue(double value)
+    {
+        if (double.IsPositiveInfinity(value))
+            return "+∞";
+
+        if (double.IsNegativeInfinity(value))
+            return "-∞";
+
+        if (double.IsNaN(value))
+            return "—";
+
+        var magnitude = Math.Abs(value).ToString("#0.#", CultureInfo.CurrentCulture);
+
+        if (value > 0d)
+            return "+" + magnitude;
+
+        if (value < 0d)
+            return "-" + magnitude;
+
+        return magnitude;
+    }
+
+    private static string FormatPrefix(string? prefix)
+    {
+        return string.IsNullOrWhiteSpace(prefix)
+            ? string.Empty
+            : prefix.Trim() + " ";
+    }
+
+    private static string FormatUnitSuffix(string? unit)
+    {
+        return string.IsNullOrWhiteSpace(unit)
+            ? string.Empty
+            : " " + unit.Trim();
     }
 }
