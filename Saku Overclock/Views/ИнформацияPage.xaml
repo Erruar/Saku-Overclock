@@ -698,108 +698,6 @@
                                     <styles:PillPeakProgressBar Grid.Row="1" Height="55" VerticalAlignment="Top" x:Name="SocEdcBar" x:Uid="infoASOCEDCC" Unit="A" Header="SoC EDC" />
                                     <styles:PillPeakProgressBar Margin="0,9,0,0" Grid.Row="2" Height="55" VerticalAlignment="Top" x:Name="SocTdcBar" x:Uid="infoASOCTDCC" Unit="A" Header="SoC TDC" />
                                 </Grid>
-                                
-                                <!-- Секция Производительные состояния -->
-                                <Grid Visibility="Collapsed" Margin="5,0,0,0"
-                                      Background="{ThemeResource ControlStrokeColorDefaultBrush}" Grid.Column="1"
-                                      x:Name="PowerStatesSection"
-                                      HorizontalAlignment="Stretch" Height="Auto" CornerRadius="10"
-                                      Shadow="{ThemeResource SharedShadow}" Translation="0,0,14">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-                                    <Grid.ChildrenTransitions>
-                                        <TransitionCollection>
-                                            <RepositionThemeTransition />
-                                        </TransitionCollection>
-                                    </Grid.ChildrenTransitions>
-
-                                    <!-- Заголовок -->
-                                    <TextBlock Grid.Row="0" Margin="11,7,0,6" x:Uid="Info_PowerStates"
-                                               Foreground="{ThemeResource TextFillColorSecondary}"
-                                               FontWeight="SemiBold">
-                                        Производительные состояния
-                                    </TextBlock>
-
-                                    <!-- Контент -->
-                                    <StackPanel Margin="0,12,12,8" Spacing="11" Grid.Row="1">
-                                        <Grid Height="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="120" />
-                                                <ColumnDefinition Width="*" MaxWidth="156" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       x:Uid="infoAPSTState" VerticalAlignment="Center">
-                                                State
-                                            </TextBlock>
-                                            <ProgressBar Value="0" Maximum="3" x:Name="PowerStateBar"
-                                                         HorizontalAlignment="Stretch" CornerRadius="8" MinHeight="16"
-                                                         Grid.Column="1" />
-                                            <TextBlock Grid.Column="2" Margin="11,3,0,3"
-                                                       x:Name="PowerState" VerticalAlignment="Center" />
-                                        </Grid>
-
-                                        <Grid Height="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="120" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       VerticalAlignment="Center">
-                                                <Run x:Uid="infoAPSTState" />
-                                                <Run Text="P0" />
-                                            </TextBlock>
-                                            <TextBlock Grid.Column="1" Margin="11,3,0,3"
-                                                       VerticalAlignment="Center">
-                                                <Run x:Name="PowerState0" />
-                                                <Run Foreground="{ThemeResource TextFillColorTertiary}" FontSize="13"
-                                                     x:Name="PowerState0Desc" />
-                                            </TextBlock>
-                                        </Grid>
-
-                                        <Grid Height="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="120" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       VerticalAlignment="Center">
-                                                <Run x:Uid="infoAPSTState" />
-                                                <Run Text="P1" />
-                                            </TextBlock>
-                                            <TextBlock Grid.Column="1" Margin="11,3,0,3"
-                                                       VerticalAlignment="Center">
-                                                <Run x:Name="PowerState1" />
-                                                <Run Foreground="{ThemeResource TextFillColorTertiary}" FontSize="13"
-                                                     x:Name="PowerState1Desc" />
-                                            </TextBlock>
-                                        </Grid>
-
-                                        <Grid Height="30">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="120" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Margin="11,3,0,3"
-                                                       Foreground="{ThemeResource TextFillColorSecondary}"
-                                                       VerticalAlignment="Center">
-                                                <Run x:Uid="infoAPSTState" />
-                                                <Run Text="P2" />
-                                            </TextBlock>
-                                            <TextBlock Grid.Column="1" Margin="11,3,0,3"
-                                                       VerticalAlignment="Center">
-                                                <Run x:Name="PowerState2" />
-                                                <Run Foreground="{ThemeResource TextFillColorTertiary}" FontSize="13"
-                                                     x:Name="PowerState2Desc" />
-                                            </TextBlock>
-                                        </Grid>
-                                    </StackPanel>
-                                </Grid>
 
                                 <!-- Секция Тайминги (слева) -->
                                 <Grid Visibility="Collapsed" Margin="0,0,2,0"
@@ -1552,6 +1450,319 @@
                                          </Grid>
                                     </StackPanel>
                                 </Grid>
+                            </Grid>
+                            
+                            <!-- Секция Производительные состояния -->
+                            <Grid Visibility="Collapsed" Margin="0,-1,1,23"
+                                  x:Name="PowerStatesSection"
+                                  HorizontalAlignment="Stretch" Height="Auto">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Grid.ChildrenTransitions>
+                                    <TransitionCollection>
+                                        <RepositionThemeTransition />
+                                    </TransitionCollection>
+                                </Grid.ChildrenTransitions>
+                                <Grid Grid.Row="0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
+                                    <styles:PillValueButton Margin="3,0,3,0" Grid.Column="0" x:Name="PowerState" x:Uid="infoAPSTState" IsSignOnly="True"/>
+                                    <styles:PillValueButton Margin="3,0,3,0" Grid.Column="1" x:Name="PowerStatesAllowed" x:Uid="infoAPSTStateAllowed" IsSignOnly="True"/>
+                                    <styles:PillValueButton Margin="3,0,3,0" Grid.Column="2" x:Name="CorePerformanceBoost" Header="Core Performance Boost" IsSignOnly="True"/>
+                                    <styles:PillValueButton Margin="3,0,3,0" Grid.Column="3" x:Name="BoostFrequency" x:Uid="infoAPSTBoostFrequency"/>
+                                </Grid>
+
+                                <!-- Заголовок -->
+                                <TextBlock Grid.Row="1" Margin="11,7,0,6" x:Uid="Info_PowerStates"
+                                           FontWeight="SemiBold" IsTextSelectionEnabled="True">
+                                    Производительные состояния
+                                </TextBlock>
+
+                                <!-- Контент -->
+                                <Grid Grid.Row="2" HorizontalAlignment="Stretch"
+                                      Background="{ThemeResource ControlStrokeColorDefaultBrush}" Height="Auto"
+                                      CornerRadius="32" Padding="20,3,20,5" Shadow="{ThemeResource SharedShadow}" Translation="0,0,7">
+                                    <Grid.Resources>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="IsTextSelectionEnabled" Value="True"/>
+                                        </Style>
+                                    </Grid.Resources>
+                                    <Grid.ContextFlyout>
+                                        <MenuBarItemFlyout>
+                                            <MenuFlyoutItem x:Uid="Info_GenerateDebugReport" Text="Создать отчёт" Click="DebugReport_Click"/>
+                                        </MenuBarItemFlyout>
+                                    </Grid.ContextFlyout>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition />
+                                        <ColumnDefinition />
+                                        <ColumnDefinition />
+                                        <ColumnDefinition />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Контент -->
+                                    <StackPanel Margin="0,12,12,8" Padding="0,0,0,4" Spacing="11"
+                                                Grid.Column="0">
+                                        <Grid x:Name="PowerState0FrequencyPlate">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition/>
+                                                <RowDefinition/>
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       VerticalAlignment="Center">
+                                                <Run Text="P0"/>
+                                                <Run x:Uid="Param_Filters_By_Freq"/>
+                                            </TextBlock>
+                                            <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                       x:Name="PowerState0Frequency" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Grid x:Name="PowerState1FrequencyPlate">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition/>
+                                                <RowDefinition/>
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       VerticalAlignment="Center">
+                                                <Run Text="P1"/>
+                                                <Run x:Uid="Param_Filters_By_Freq"/>
+                                            </TextBlock>
+                                            <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                       x:Name="PowerState1Frequency" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Grid x:Name="PowerState2FrequencyPlate">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition/>
+                                                <RowDefinition/>
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       VerticalAlignment="Center">
+                                                <Run Text="P2"/>
+                                                <Run x:Uid="Param_Filters_By_Freq"/>
+                                            </TextBlock>
+                                            <TextBlock Grid.Row="1" Margin="11,-2,-160,3" TextWrapping="Wrap"
+                                                       x:Name="PowerState2Frequency" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </StackPanel>
+                                    <StackPanel VerticalAlignment="Top" Margin="2,12,12,8" Padding="0,0,0,4"
+                                                Spacing="11" Grid.Column="1">
+                                        <Grid x:Name="PowerState0FidPlate">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition/>
+                                                <RowDefinition/>
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       VerticalAlignment="Center">
+                                                P0 Fid
+                                            </TextBlock>
+                                            <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                       x:Name="PowerState0Fid" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Grid x:Name="PowerState1FidPlate">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition/>
+                                                <RowDefinition/>
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       VerticalAlignment="Center">
+                                                P1 Fid
+                                            </TextBlock>
+                                            <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                       x:Name="PowerState1Fid" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Grid x:Name="PowerState2FidPlate">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition/>
+                                                <RowDefinition/>
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                       Foreground="{ThemeResource TextFillColorSecondary}"
+                                                       VerticalAlignment="Center">
+                                                P2 Fid
+                                            </TextBlock>
+                                            <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                       x:Name="PowerState2Fid" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </StackPanel>
+                                    
+                                    <StackPanel VerticalAlignment="Top" Margin="2,12,12,8" Padding="0,0,0,4"
+                                                Spacing="11" Grid.Column="2">
+                                        <Grid x:Name="PowerState0DidPlate">
+                                             <Grid.RowDefinitions>
+                                                 <RowDefinition/>
+                                                 <RowDefinition/>
+                                             </Grid.RowDefinitions>
+                                             <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                        Foreground="{ThemeResource TextFillColorSecondary}"
+                                                        VerticalAlignment="Center">
+                                                 P0 Did
+                                             </TextBlock>
+                                             <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                        x:Name="PowerState0Did" TextWrapping="Wrap"
+                                                        VerticalAlignment="Center" />
+                                         </Grid>
+                                         
+                                         <Grid x:Name="PowerState1DidPlate">
+                                             <Grid.RowDefinitions>
+                                                 <RowDefinition/>
+                                                 <RowDefinition/>
+                                             </Grid.RowDefinitions>
+                                             <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                        Foreground="{ThemeResource TextFillColorSecondary}"
+                                                        VerticalAlignment="Center">
+                                                 P1 Did
+                                             </TextBlock>
+                                             <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                        x:Name="PowerState1Did" VerticalAlignment="Center" />
+                                         </Grid>
+                                         <Grid x:Name="PowerState2DidPlate">
+                                             <Grid.RowDefinitions>
+                                                 <RowDefinition/>
+                                                 <RowDefinition/>
+                                             </Grid.RowDefinitions>
+                                             <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                        Foreground="{ThemeResource TextFillColorSecondary}"
+                                                        VerticalAlignment="Center">
+                                                 P2 Did
+                                             </TextBlock>
+                                             <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                        x:Name="PowerState2Did" VerticalAlignment="Center" />
+                                         </Grid>
+                                    </StackPanel>
+                                    
+                                     <StackPanel VerticalAlignment="Top" Margin="2,12,12,8" Padding="0,0,0,4"
+                                                Spacing="11" Grid.Column="3">
+                                         <Grid x:Name="PowerState0VoltagePlate">
+                                             <Grid.RowDefinitions>
+                                                 <RowDefinition/>
+                                                 <RowDefinition/>
+                                             </Grid.RowDefinitions>
+                                             <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                        Foreground="{ThemeResource TextFillColorSecondary}"
+                                                        VerticalAlignment="Center">
+                                                 <Run Text="P0"/>
+                                                 <Run x:Uid="infoAVOLTCPU"/>
+                                             </TextBlock>
+                                             <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                        x:Name="PowerState0Voltage" TextWrapping="Wrap"
+                                                        VerticalAlignment="Center" />
+                                         </Grid>
+                                         <Grid x:Name="PowerState1VoltagePlate">
+                                             <Grid.RowDefinitions>
+                                                 <RowDefinition/>
+                                                 <RowDefinition/>
+                                             </Grid.RowDefinitions>
+                                             <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                        Foreground="{ThemeResource TextFillColorSecondary}"
+                                                        VerticalAlignment="Center">
+                                                 <Run Text="P1"/>
+                                                 <Run x:Uid="infoAVOLTCPU"/>
+                                             </TextBlock>
+                                             <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                        x:Name="PowerState1Voltage" VerticalAlignment="Center" />
+                                         </Grid>
+                                         <Grid x:Name="PowerState2VoltagePlate">
+                                             <Grid.RowDefinitions>
+                                                 <RowDefinition/>
+                                                 <RowDefinition/>
+                                             </Grid.RowDefinitions>
+                                             <TextBlock Grid.Row="0" Margin="11,3,0,3" FontSize="11"
+                                                        Foreground="{ThemeResource TextFillColorSecondary}"
+                                                        VerticalAlignment="Center">
+                                                 <Run Text="P2"/>
+                                                 <Run x:Uid="infoAVOLTCPU"/>
+                                             </TextBlock>
+                                             <TextBlock Grid.Row="1" Margin="11,-2,0,3"
+                                                        x:Name="PowerState2Voltage" VerticalAlignment="Center" />
+                                         </Grid>
+                                    </StackPanel>
+                                </Grid>
+                                <!--<StackPanel Margin="0,12,12,8" Spacing="11" Grid.Row="1">
+                                    <Grid Height="30">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition Width="*" MaxWidth="156" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Margin="11,3,0,3"
+                                                   Foreground="{ThemeResource TextFillColorSecondary}"
+                                                   x:Uid="infoAPSTState" VerticalAlignment="Center">
+                                            State
+                                        </TextBlock>
+                                        <ProgressBar Value="0" Maximum="3" x:Name="PowerStateBar"
+                                                     HorizontalAlignment="Stretch" CornerRadius="8" MinHeight="16"
+                                                     Grid.Column="1" />
+                                        <TextBlock Grid.Column="2" Margin="11,3,0,3"
+                                                   x:Name="PowerState" VerticalAlignment="Center" />
+                                    </Grid>
+
+                                    <Grid Height="30">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Margin="11,3,0,3"
+                                                   Foreground="{ThemeResource TextFillColorSecondary}"
+                                                   VerticalAlignment="Center">
+                                            <Run x:Uid="infoAPSTState" />
+                                            <Run Text="P0" />
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="1" Margin="11,3,0,3"
+                                                   VerticalAlignment="Center">
+                                            <Run x:Name="PowerState0" />
+                                            <Run Foreground="{ThemeResource TextFillColorTertiary}" FontSize="13"
+                                                 x:Name="PowerState0Desc" />
+                                        </TextBlock>
+                                    </Grid>
+
+                                    <Grid Height="30">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Margin="11,3,0,3"
+                                                   Foreground="{ThemeResource TextFillColorSecondary}"
+                                                   VerticalAlignment="Center">
+                                            <Run x:Uid="infoAPSTState" />
+                                            <Run Text="P1" />
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="1" Margin="11,3,0,3"
+                                                   VerticalAlignment="Center">
+                                            <Run x:Name="PowerState1" />
+                                            <Run Foreground="{ThemeResource TextFillColorTertiary}" FontSize="13"
+                                                 x:Name="PowerState1Desc" />
+                                        </TextBlock>
+                                    </Grid>
+
+                                    <Grid Height="30">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Margin="11,3,0,3"
+                                                   Foreground="{ThemeResource TextFillColorSecondary}"
+                                                   VerticalAlignment="Center">
+                                            <Run x:Uid="infoAPSTState" />
+                                            <Run Text="P2" />
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="1" Margin="11,3,0,3"
+                                                   VerticalAlignment="Center">
+                                            <Run x:Name="PowerState2" />
+                                            <Run Foreground="{ThemeResource TextFillColorTertiary}" FontSize="13"
+                                                 x:Name="PowerState2Desc" />
+                                        </TextBlock>
+                                    </Grid>
+                                </StackPanel>-->
                             </Grid>
 
                             <!-- Секция Дискретная графика -->

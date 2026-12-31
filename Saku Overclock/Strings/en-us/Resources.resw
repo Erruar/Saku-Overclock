@@ -1871,8 +1871,20 @@ AND DO NOT TOUCH IT!</value>
   <data name="infoADGPUTemp.Text" xml:space="preserve">
     <value>dGPU Temperature</value>
   </data>
-  <data name="infoAPSTState.Text" xml:space="preserve">
-    <value>State</value>
+  <data name="infoAPSTState.Header" xml:space="preserve">
+    <value>Current state</value>
+  </data>
+  <data name="infoAPSTStateAllowed.Header" xml:space="preserve">
+    <value>Allowed states</value>
+  </data>
+  <data name="infoAPSTBoostFrequency.Header" xml:space="preserve">
+    <value>Boost frequency</value>
+  </data>
+  <data name="infoAPSTBoostFrequency.Unit" xml:space="preserve">
+    <value>GHz</value>
+  </data>
+  <data name="infoAPSTBoostState" xml:space="preserve">
+    <value>Boost</value>
   </data>
   <data name="infoARAMInfFabric.Header" xml:space="preserve">
     <value>Infinity Fabric</value>

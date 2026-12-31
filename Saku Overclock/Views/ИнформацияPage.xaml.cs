@@ -84,6 +84,7 @@ public sealed partial class ИнформацияPage
     private static readonly string GhzFreq = "infoAGHZ".GetLocalized(); // ГГц (Частота)
     private static readonly string Pstate = "InfoPSTState".GetLocalized(); // P-State
     private static readonly string OtherState = "InfoOtherState".GetLocalized(); // Other
+    private static readonly string BoostState = "infoAPSTBoostState".GetLocalized(); // Boost
     private static readonly string AdaptiveLearning = "Info_AdaptiveLearning".GetLocalized(); // Изучается
     private static readonly string AdaptiveCalibrating = "Info_AdaptiveCalibrating".GetLocalized(); // Калибровка
     private static readonly string AdaptiveCoolingFormat = "Info_AdaptiveCoolingFormat".GetLocalized(); // 0.45 °C/Вт · прогрев 85s
@@ -360,31 +361,74 @@ public sealed partial class ИнформацияPage
         {
             var textBlock = i switch
             {
-                0 => PowerState0,
-                1 => PowerState1,
-                _ => PowerState2
+                0 => PowerState0Frequency,
+                1 => PowerState1Frequency,
+                _ => PowerState2Frequency
             };
-            var textBlockDesc = i switch
+            var textBlockFid = i switch
             {
-                0 => PowerState0Desc,
-                1 => PowerState1Desc,
-                _ => PowerState2Desc
+                0 => PowerState0Fid,
+                1 => PowerState1Fid,
+                _ => PowerState2Fid
+            };
+            var textBlockDid = i switch
+            {
+                0 => PowerState0Did,
+                1 => PowerState1Did,
+                _ => PowerState2Did
+            };
+            var textBlockVoltage = i switch
+            {
+                0 => PowerState0Voltage,
+                1 => PowerState1Voltage,
+                _ => PowerState2Voltage
+            };
+            var statePlate = i switch
+            {
+                0 => new[] { PowerState0FrequencyPlate, PowerState0FidPlate, PowerState0DidPlate, PowerState0VoltagePlate },
+                1 => new[] { PowerState1FrequencyPlate, PowerState1FidPlate, PowerState1DidPlate, PowerState1VoltagePlate },
+                _ => new[] { PowerState2FrequencyPlate, PowerState2FidPlate, PowerState2DidPlate, PowerState2VoltagePlate }
             };
 
             if (pstates.Count > i && pstates[i].Success && pstates[i].Data.IsEnabled)
             {
                 textBlock.Text =
                     $"{pstates[i].Data.FrequencyMHz / 1000} {GhzFreq}";
-                textBlockDesc.Text = $"(FID {pstates[i].Data.Fid}" +
-                                     (pstates[i].Data.Did > 0 ? $"/ DID {pstates[i].Data.Did})" : ")");
+                textBlockFid.Text =  $"{pstates[i].Data.Fid}";
+                textBlockDid.Text =  $"{pstates[i].Data.Did}";
+                textBlockVoltage.Text = $"{pstates[i].Data.VoltageMillivolts / 1000:#0.##}{VoltUnit}";
                 _pstatesList[i] = pstates[i].Data.FrequencyMHz / 1000;
             }
             else
             {
-                textBlock.Text = "Info_PowerSumInfo_DisabledPState".GetLocalized();
+                foreach (var element in statePlate)
+                {
+                    element.Visibility = Visibility.Collapsed;
+                }
                 _pstatesList[i] = 0;
             }
         }
+        
+        // Additional info
+        if (_isBristol) BoostFrequency.Value = pstates.Count > 0 ? pstates[0].Data.FrequencyMHz : double.NaN;
+        else BoostFrequency.Value = double.NaN;
+        CorePerformanceBoost.Unit = "Param_GPU_g16_E/Content".GetLocalized();
+        
+        var enabledStates = pstates
+            .Take(3)
+            .Select((state, index) => (state, index))
+            .Where(x => x.state.Success && x.state.Data.IsEnabled)
+            .Select(x => x.index)
+            .ToArray();
+
+        PowerStatesAllowed.Unit = enabledStates.Length switch
+        {
+            0 => "—",
+            1 => $"P{enabledStates[0]}",
+            _ when enabledStates[^1] - enabledStates[0] + 1 == enabledStates.Length
+                => $"P{enabledStates[0]}-P{enabledStates[^1]}",
+            _ => string.Join(", ", enabledStates.Select(x => $"P{x}"))
+        };
     }
 
     #endregion
@@ -689,7 +733,6 @@ public sealed partial class ИнформацияPage
                 CpuFrequency.Value = avgFrequency;
 
                 currentPstate = DeterminePState(avgFrequency);
-                PowerStateBar.Value = currentPstate;
                 UpdatePStateUi(currentPstate);
             }
             else
@@ -931,7 +974,7 @@ public sealed partial class ИнформацияPage
 
             //InfoAPSTBanner График
             PstBannerPolygon.Points.Remove(ZeroPoint);
-            var newPowerStatePoint = new Point(60, 48 - currentPstate * 16);
+            var newPowerStatePoint = new Point(60, 48 - currentPstate * 12);
             _pstPointer.Add(newPowerStatePoint);
             PstBannerPolygon.Points.Add(newPowerStatePoint);
             if (PstFlyout.IsOpen)
@@ -1401,6 +1444,11 @@ public sealed partial class ИнформацияPage
     // Определение текущего P-state на основе частоты
     private int DeterminePState(double frequency)
     {
+        if (frequency >= _pstatesList[0] + 0.1 - FrequencyTolerance)
+        {
+            return 4; // Boost
+        }
+
         if (frequency >= _pstatesList[0] - FrequencyTolerance)
         {
             return 3; // P0
@@ -1426,13 +1474,14 @@ public sealed partial class ИнформацияPage
     {
         var pstateText = pstate switch
         {
+            4 => BoostState,
             3 => "P0",
             2 => "P1",
             1 => "P2",
             _ => OtherState
         };
 
-        PowerState.Text = pstateText;
+        PowerState.Unit = pstateText; 
         PstUsage.Text = PstUsageBigBanner.Text = pstateText + Pstate;
     }
 
@@ -1510,8 +1559,7 @@ public sealed partial class ИнформацияPage
                 ConfigureSection(
                     "P-States",
                     _cpuName,
-                    pstVisible: true,
-                    cpuMainVisible: true
+                    pstVisible: true
                 );
                 break;
 

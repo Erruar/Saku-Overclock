@@ -1911,8 +1911,20 @@ Overclock будут проигнорированы,
   <data name="infoADGPUTemp.Text" xml:space="preserve">
     <value>Температура dGPU</value>
   </data>
-  <data name="infoAPSTState.Text" xml:space="preserve">
-    <value>Состояние</value>
+  <data name="infoAPSTState.Header" xml:space="preserve">
+    <value>Текущее состояние</value>
+  </data>
+  <data name="infoAPSTStateAllowed.Header" xml:space="preserve">
+    <value>Разрешённые состояния</value>
+  </data>
+  <data name="infoAPSTBoostFrequency.Header" xml:space="preserve">
+    <value>Частота буста</value>
+  </data>
+  <data name="infoAPSTBoostFrequency.Unit" xml:space="preserve">
+    <value>ГГц</value>
+  </data>
+  <data name="infoAPSTBoostState" xml:space="preserve">
+    <value>Буст</value>
   </data>
   <data name="infoARAMInfFabric.Header" xml:space="preserve">
     <value>Infinity Fabric</value>
